@@ -39,7 +39,7 @@ def create_tray_icon():
 def main():
     # Enable High DPI scaling
     os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "1"
-    
+
     app = QApplication(sys.argv)
     app.setApplicationName("SnapPaper")
     app.setOrganizationName("SnapPaper")

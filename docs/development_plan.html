@@ -269,7 +269,7 @@
 +-----------------------------------------------------------------------+
 |                       系統剪貼簿 QClipboard                            |
 +-----------------------------------------------------------------------+
-                                  │ (文字變更事件 200ms Debounce)
+                                  │ (每 300ms 主動輪詢比對)
                                   ▼
 +-----------------------------------------------------------------------+
 |                ClipboardListener (剪貼簿監聽防迴圈模組)                 |
@@ -351,7 +351,7 @@
             <h2>🧩 3. 功能規格與詳細模組設計</h2>
 
             <h3>3.1 剪貼簿自動監聽模組 (<code>core/clipboard_listener.py</code>)</h3>
-            <p>使用 <code>QClipboard</code> 的 <code>dataChanged</code> 訊號進行異步觸發，配合 200ms Debounce 防抖計時器。當使用者點擊「複製翻譯結果」時，系統自動標記內部寫入事件，防止引發自我翻譯無限迴圈。</p>
+            <p>採用 <code>QTimer</code> 每 300ms 主動讀取剪貼簿內容並與前次比對（而非依賴 <code>QClipboard.dataChanged</code> 訊號）。此訊號在 macOS 上有已知限制：App 不在前景時，Qt 內部監看剪貼簿變化用的輪詢機制會完全停止運作，導致背景時複製文字不會觸發翻譯，須手動切回 App 才會補上；一般 <code>QTimer</code> 則不受此限制，在背景一樣正常運作。當使用者點擊「複製翻譯結果」時，系統自動標記內部寫入事件，防止引發自我翻譯無限迴圈。</p>
 
             <h3>3.2 PDF 段落斷行優化模組 (<code>core/text_optimizer.py</code>)</h3>
             <ul>
@@ -448,7 +448,12 @@ from ui.float_window import FloatingWindow
                     <tr>
                         <td><strong>跨平台視窗置頂行為差異</strong></td>
                         <td>低</td>
-                        <td>分別針對 Windows (<code>WindowStaysOnTopHint</code>) 與 Linux/macOS 設定 QPA 標籤。</td>
+                        <td>懸浮窗於 Windows 使用 <code>Qt.WindowType.Tool</code> + <code>WindowStaysOnTopHint</code> 即可穩定置頂；但此組合在 macOS 上因 <code>NSPanel</code> 預設 <code>hidesOnDeactivate</code>，只要 SnapPaper 失去焦點就會被隱藏。非 Windows 平台改用 <code>Qt.WindowType.Window</code>（維持 Frameless + StaysOnTop），持續置頂顯示且不受 App 焦點狀態影響隱藏。<span style="color: var(--accent-emerald);">✔ 已修復</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>macOS 上懸浮模式時剪貼簿監聽/翻譯完全停滯</strong></td>
+                        <td>中</td>
+                        <td>診斷過程中曾誤判為 macOS App Nap（背景 App 被降頻/暫停）所致，實際加入 <code>NSProcessInfo</code> 背景活動宣告（<code>pyobjc-framework-Cocoa</code>）後，活動監視器證實 App Nap 確實被排除，但停滯依舊，證明並非病因，已移除該套件與相關程式碼。加入獨立心跳計時器診斷後確認：Qt 一般 <code>QTimer</code> 在背景完全正常運作，問題精確鎖定在 <code>QClipboard.dataChanged</code> 訊號本身——此為 Qt 在 macOS 上的已知限制，App 不在前景時其內部剪貼簿輪詢會停止。修法為 <code>core/clipboard_listener.py</code> 改用一般 <code>QTimer</code> 每 300ms 主動輪詢剪貼簿內容，不依賴該訊號。<span style="color: var(--accent-emerald);">✔ 已修復</span></td>
                     </tr>
                 </tbody>
             </table>

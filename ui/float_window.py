@@ -1,3 +1,4 @@
+import sys
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QPushButton,
     QGraphicsDropShadowEffect, QSizeGrip, QSlider
@@ -19,11 +20,19 @@ class FloatingWindow(QWidget):
         self.init_ui()
 
     def init_ui(self):
-        self.setWindowFlags(
-            Qt.WindowType.FramelessWindowHint |
-            Qt.WindowType.WindowStaysOnTopHint |
-            Qt.WindowType.Tool
-        )
+        flags = Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
+        if sys.platform == "win32":
+            flags |= Qt.WindowType.Tool
+        else:
+            # Qt.WindowType.Tool maps to an NSPanel that hides whenever the app
+            # loses focus (hidesOnDeactivate); a plain Window keeps its
+            # stays-on-top level regardless. WindowDoesNotAcceptFocus is
+            # deliberately NOT set here: with the main window hidden while
+            # floating, it would leave the app with no window able to ever
+            # become key, which macOS treats as a pure background process and
+            # fully suspends (clipboard polling stalls until manually clicked).
+            flags |= Qt.WindowType.Window
+        self.setWindowFlags(flags)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.resize(380, 260)
         self.setMinimumSize(250, 150)

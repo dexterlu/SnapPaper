@@ -17,14 +17,14 @@ class ClipboardListener(QObject):
         self.ignore_next = False
         self.enabled = True
 
-        # Connect QClipboard dataChanged signal
-        self.clipboard.dataChanged.connect(self._on_data_changed)
-
-        # Debounce timer to prevent multi-triggering
-        self.debounce_timer = QTimer(self)
-        self.debounce_timer.setSingleShot(True)
-        self.debounce_timer.setInterval(200) # 200ms debounce
-        self.debounce_timer.timeout.connect(self._check_clipboard)
+        # QClipboard.dataChanged is unreliable on macOS while the app isn't
+        # frontmost — Qt's own pasteboard-change polling stalls in that case.
+        # A plain QTimer keeps firing regardless of app activation state, so
+        # poll the clipboard directly instead of relying on that signal.
+        self.poll_timer = QTimer(self)
+        self.poll_timer.setInterval(300)
+        self.poll_timer.timeout.connect(self._check_clipboard)
+        self.poll_timer.start()
 
     def set_enabled(self, enabled: bool):
         self.enabled = enabled
@@ -32,20 +32,19 @@ class ClipboardListener(QObject):
     def copy_internal_text(self, text: str):
         """Used when CopyTrans puts text onto clipboard, so it doesn't trigger self-translation."""
         self.ignore_next = True
-        self.last_text = text
         self.clipboard.setText(text)
 
-    def _on_data_changed(self):
+    def _check_clipboard(self):
         if not self.enabled:
             return
+
+        text = self.clipboard.text().strip()
+
         if self.ignore_next:
             self.ignore_next = False
+            self.last_text = text
             return
-        # Restart debounce timer
-        self.debounce_timer.start()
 
-    def _check_clipboard(self):
-        text = self.clipboard.text().strip()
         if text and text != self.last_text:
             self.last_text = text
             logger.debug(f"New clipboard text detected ({len(text)} chars)")
