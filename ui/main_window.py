@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import (
     QListWidgetItem, QStatusBar, QFrame, QApplication, QMessageBox, QDialog
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QTimer
-from PyQt6.QtGui import QPixmap, QFont, QKeySequence, QShortcut
+from PyQt6.QtGui import QFont, QKeySequence, QShortcut
 
 from core.settings import SettingsManager
 from core.clipboard_listener import ClipboardListener
@@ -17,7 +17,7 @@ from ui.styles import QSSStyles
 from ui.dict_card import DictCardWidget
 from ui.float_window import FloatingWindow
 from ui.settings_dialog import SettingsDialog
-from ui.icons import load_app_icon, LOGO_PATH
+from ui.icons import load_app_icon
 
 class MainWindow(QMainWindow):
     """
@@ -69,15 +69,6 @@ class MainWindow(QMainWindow):
         top_bar.setObjectName("top_bar")
         top_bar_layout = QHBoxLayout(top_bar)
         top_bar_layout.setContentsMargins(8, 4, 8, 4)
-        top_bar_layout.setSpacing(8)
-
-        self.logo_lbl = QLabel()
-        if LOGO_PATH.exists():
-            logo_pixmap = QPixmap(str(LOGO_PATH)).scaled(
-                24, 24, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
-            )
-            self.logo_lbl.setPixmap(logo_pixmap)
-        self.logo_lbl.setFixedSize(24, 24)
 
         self.status_badge = QLabel("⚡ Listening")
         self.status_badge.setObjectName("badge")
@@ -102,7 +93,6 @@ class MainWindow(QMainWindow):
         self.settings_btn = QPushButton("⚙️ Settings")
         self.settings_btn.clicked.connect(self.open_settings_dialog)
 
-        top_bar_layout.addWidget(self.logo_lbl)
         top_bar_layout.addWidget(self.status_badge)
         top_bar_layout.addWidget(self.cb_auto_translate)
         top_bar_layout.addWidget(self.cb_optimize_breaks)
