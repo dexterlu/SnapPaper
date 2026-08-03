@@ -71,6 +71,18 @@ class SettingsDialog(QDialog):
         app_group = QGroupBox("Appearance / 外觀調整")
         app_layout = QFormLayout(app_group)
 
+        self.combo_theme = QComboBox()
+        self.combo_theme.addItem("Light Mode / 亮色模式", "light")
+        self.combo_theme.addItem("Dark Mode / 暗色模式", "dark")
+        self.combo_theme.addItem("Follow System / 跟隨系統", "system")
+
+        current_theme = self.settings_mgr.get("theme", "dark")
+        index = self.combo_theme.findData(current_theme)
+        if index >= 0:
+            self.combo_theme.setCurrentIndex(index)
+
+        app_layout.addRow("Theme / 主題:", self.combo_theme)
+
         self.opacity_slider = QSlider(Qt.Orientation.Horizontal)
         self.opacity_slider.setRange(50, 100) # 50% to 100%
         val = int(self.settings_mgr.get("window_opacity", 0.95) * 100)
@@ -113,4 +125,5 @@ class SettingsDialog(QDialog):
         self.settings_mgr.set("source_language", self.combo_src.currentData())
         self.settings_mgr.set("target_language", self.combo_tgt.currentData())
         self.settings_mgr.set("window_opacity", self.opacity_slider.value() / 100.0)
+        self.settings_mgr.set("theme", self.combo_theme.currentData())
         self.accept()

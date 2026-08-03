@@ -3,7 +3,7 @@ import threading
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit,
     QPushButton, QCheckBox, QComboBox, QSplitter, QTabWidget, QListWidget,
-    QListWidgetItem, QStatusBar, QFrame, QApplication, QMessageBox
+    QListWidgetItem, QStatusBar, QFrame, QApplication, QMessageBox, QDialog
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QTimer
 from PyQt6.QtGui import QIcon, QFont, QKeySequence, QShortcut
@@ -52,9 +52,6 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("SnapPaper - 複製即翻 (論文閱讀與段落翻譯神器)")
         self.resize(850, 600)
         self.setMinimumSize(600, 450)
-
-        # Apply QSS Styling
-        self.setStyleSheet(QSSStyles.get_style(self.settings_mgr.get("theme", "dark")))
 
         # Central Widget
         central_widget = QWidget(self)
@@ -207,6 +204,29 @@ class MainWindow(QMainWindow):
         # Global Hotkey Shortcuts inside app
         QShortcut(QKeySequence("Ctrl+Return"), self, self.translate_current_text)
 
+        self.apply_theme()
+
+    def apply_theme(self):
+        """Applies the configured light/dark/system theme to this window and
+        propagates it to widgets that use inline (non-QSS) styling."""
+        theme = self.settings_mgr.get("theme", "dark")
+        self.setStyleSheet(QSSStyles.get_style(theme))
+
+        self.char_count_lbl.setStyleSheet(f"color: {QSSStyles.get_palette(theme)['overlay']}; font-size: 11px;")
+        self._refresh_status_badge()
+
+        self.dict_widget.set_theme(theme)
+        self.float_window.set_theme(theme)
+
+    def _refresh_status_badge(self):
+        """Recolors the listening/paused badge using the current theme's palette."""
+        theme = self.settings_mgr.get("theme", "dark")
+        palette = QSSStyles.get_palette(theme)
+        if self.cb_auto_translate.isChecked():
+            self.status_badge.setStyleSheet(f"background-color: {palette['surface0']}; color: {palette['green']};")
+        else:
+            self.status_badge.setStyleSheet(f"background-color: {palette['surface0']}; color: {palette['red']};")
+
     def apply_settings(self):
         """Applies configured settings to window properties."""
         opacity = self.settings_mgr.get("window_opacity", 0.95)
@@ -214,6 +234,8 @@ class MainWindow(QMainWindow):
 
         is_always_top = self.settings_mgr.get("always_on_top", True)
         self.set_always_on_top(is_always_top)
+
+        self.apply_theme()
 
     def set_always_on_top(self, enabled: bool):
         flags = self.windowFlags()
@@ -320,12 +342,8 @@ class MainWindow(QMainWindow):
 
     def _on_auto_translate_toggled(self, checked: bool):
         self.settings_mgr.set("auto_translate_on_copy", checked)
-        if checked:
-            self.status_badge.setText("⚡ Listening")
-            self.status_badge.setStyleSheet("background-color: #313244; color: #A6E3A1;")
-        else:
-            self.status_badge.setText("⏸️ Paused")
-            self.status_badge.setStyleSheet("background-color: #313244; color: #F38BA8;")
+        self.status_badge.setText("⚡ Listening" if checked else "⏸️ Paused")
+        self._refresh_status_badge()
 
     def _on_optimize_toggled(self, checked: bool):
         self.settings_mgr.set("optimize_line_breaks", checked)

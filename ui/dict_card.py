@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from typing import Dict, Any, Optional
+from ui.styles import QSSStyles
 
 class DictCardWidget(QFrame):
     """
@@ -14,6 +15,9 @@ class DictCardWidget(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("pane_card")
+        self._theme = "dark"
+        self._last_data = None
+        self._last_word = ""
         self.init_ui()
 
     def init_ui(self):
@@ -25,7 +29,7 @@ class DictCardWidget(QFrame):
         self.header_layout = QHBoxLayout()
         
         self.word_label = QLabel("Word Lookup")
-        self.word_label.setStyleSheet("font-size: 18px; font-weight: bold; color: #89B4FA;")
+        self.word_label.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {QSSStyles.get_palette(self._theme)['blue']};")
         
         self.phonetic_label = QLabel("")
         self.phonetic_label.setObjectName("badge")
@@ -53,14 +57,27 @@ class DictCardWidget(QFrame):
         self.content_layout.setSpacing(8)
         
         self.placeholder_label = QLabel("Copy a single word to view dictionary definition & phonetics.")
-        self.placeholder_label.setStyleSheet("color: #6C7086; font-style: italic;")
+        self.placeholder_label.setStyleSheet(f"color: {QSSStyles.get_palette(self._theme)['overlay']}; font-style: italic;")
         self.content_layout.addWidget(self.placeholder_label)
         
         self.scroll.setWidget(self.content_container)
         self.layout.addWidget(self.scroll)
 
+    def set_theme(self, theme: str = "dark"):
+        """Re-applies the given theme's palette to the widget's inline-styled labels."""
+        self._theme = theme
+        palette = QSSStyles.get_palette(theme)
+        self.word_label.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {palette['blue']};")
+        self.placeholder_label.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
+        if self._last_data is not None or self._last_word:
+            self.set_dict_data(self._last_data, self._last_word)
+
     def set_dict_data(self, data: Optional[Dict[str, Any]], word: str = ""):
         """Populates widget with dictionary data."""
+        self._last_data = data
+        self._last_word = word
+        palette = QSSStyles.get_palette(self._theme)
+
         # Clear existing definition labels
         for i in reversed(range(self.content_layout.count())):
             widget = self.content_layout.itemAt(i).widget()
@@ -72,7 +89,7 @@ class DictCardWidget(QFrame):
             self.phonetic_label.setText("")
             self.tts_btn.hide()
             lbl = QLabel(f"No dictionary entry found for '{word}'." if word else "Copy a single word to view definition.")
-            lbl.setStyleSheet("color: #6C7086; font-style: italic;")
+            lbl.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
             self.content_layout.addWidget(lbl)
             return
 
@@ -90,22 +107,22 @@ class DictCardWidget(QFrame):
         for m in meanings:
             part = m.get('partOfSpeech', '')
             part_badge = QLabel(f"● {part}")
-            part_badge.setStyleSheet("font-weight: bold; color: #F5E0DC; font-size: 13px; margin-top: 4px;")
+            part_badge.setStyleSheet(f"font-weight: bold; color: {palette['rosewater']}; font-size: 13px; margin-top: 4px;")
             self.content_layout.addWidget(part_badge)
 
             for idx, d in enumerate(m.get('definitions', []), start=1):
                 def_text = d.get('definition', '')
                 ex_text = d.get('example', '')
-                
+
                 def_lbl = QLabel(f"{idx}. {def_text}")
                 def_lbl.setWordWrap(True)
-                def_lbl.setStyleSheet("color: #CDD6F4; font-size: 13px; margin-left: 10px;")
+                def_lbl.setStyleSheet(f"color: {palette['text']}; font-size: 13px; margin-left: 10px;")
                 self.content_layout.addWidget(def_lbl)
 
                 if ex_text:
                     ex_lbl = QLabel(f"   Example: \"{ex_text}\"")
                     ex_lbl.setWordWrap(True)
-                    ex_lbl.setStyleSheet("color: #A6ADC8; font-style: italic; font-size: 12px; margin-left: 16px;")
+                    ex_lbl.setStyleSheet(f"color: {palette['subtext0']}; font-style: italic; font-size: 12px; margin-left: 16px;")
                     self.content_layout.addWidget(ex_lbl)
 
         self.content_layout.addStretch()
