@@ -24,17 +24,22 @@ class MultiEngineTranslator:
     def detect_language(cls, text: str) -> Tuple[str, str]:
         """
         Auto-detect source language and determine default target language.
+        Raw character ratios under-count CJK content, since one CJK character
+        carries roughly one lexical unit while a Latin word needs several
+        characters for the same unit \u2014 so CJK is counted per character and
+        Latin per whole word, and compared as a mixed lexical-unit ratio.
         Returns: (src_lang, target_lang) e.g., ('en', 'zh-TW') or ('zh-CN', 'en')
         """
         cleaned = text.strip()
         cjk_count = len(re.findall(r'[\u4e00-\u9fff]', cleaned))
-        total_len = len(cleaned)
+        latin_word_count = len(re.findall(r'[A-Za-z]+', cleaned))
+        total_units = cjk_count + latin_word_count
 
-        if total_len == 0:
+        if total_units == 0:
             return 'auto', 'zh-TW'
 
-        # If CJK characters make up > 20% of text, assume Chinese source -> Translate to English
-        if cjk_count / max(total_len, 1) > 0.2:
+        # If CJK units make up > 20% of total lexical units, assume Chinese source -> Translate to English
+        if cjk_count / total_units > 0.2:
             return 'zh-CN', 'en'
         else:
             # Assume English source -> Translate to Traditional Chinese

@@ -361,7 +361,7 @@
             </ul>
 
             <h3>3.3 多免費翻譯與字典調度模組 (<code>core/translator.py</code> & <code>core/dictionary.py</code>)</h3>
-            <p>統計 CJK 字元比例，>20% 自動判定為中文（翻譯為英文），其餘判定為英文（翻譯為繁體中文）。此門檻未針對邊界情況（如中英夾雜段落）實測，<strong>待優化為混合統計字數的判定方式</strong>，優化前提是不增加新的 UI 控制項或相依套件。</p>
+            <p>採混合統計字數判定語言方向：CJK 文字以字元數計算，Latin 文字以單字數計算（而非原始字元比例），因為一個 CJK 字元大致對應一個詞彙單位，而 Latin 文字需多個字元才能組成一個詞彙單位，直接比較字元比例會低估 CJK 內容的比重。當 CJK 詞彙單位佔總單位數 >20% 時，判定為中文（翻譯為英文），其餘判定為英文（翻譯為繁體中文）。此法可正確處理如「Transformer模型」等中英夾雜短語，且未新增 UI 控制項或相依套件。</p>
             <p>當主引擎 Google Free 失敗時，自動切換至 MyMemory 備用引擎。<strong>已知限制：</strong>切換過程對使用者透明（無提示），MyMemory 免費版翻譯品質可能明顯低於 Google Free；目前 Google Free 品質穩定，暫不新增引擎狀態提示 UI，待實際使用後再評估是否需要。若複製內容為單一英文單字，自動查詢 IPA 音標、詞性標籤與例句。</p>
 
             <h3>3.4 雙模式 GUI 介面設計 (<code>ui/main_window.py</code> & <code>ui/float_window.py</code>)</h3>
