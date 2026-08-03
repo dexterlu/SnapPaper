@@ -36,6 +36,7 @@ class MainWindow(QMainWindow):
         self.float_window = FloatingWindow()
         
         self.history = []
+        self._pending_translation_text = ""
 
         # Connect signals
         self.translation_finished.connect(self._on_translation_finished)
@@ -247,6 +248,7 @@ class MainWindow(QMainWindow):
             return
 
         self.status_bar.showMessage("Translating...")
+        self._pending_translation_text = text
         engine = self.settings_mgr.get("translation_engine", "google_free")
         src_lang = self.settings_mgr.get("source_language", "auto")
         tgt_lang = self.settings_mgr.get("target_language", "auto")
@@ -268,6 +270,8 @@ class MainWindow(QMainWindow):
         threading.Thread(target=worker, daemon=True).start()
 
     def _on_translation_finished(self, orig: str, trans: str, src: str, engine: str):
+        if orig != self._pending_translation_text:
+            return
         self.trans_text_edit.setPlainText(trans)
         self.engine_lbl.setText(f"Engine: {engine}")
         self.status_bar.showMessage(f"Translated successfully via {engine} ({src} -> target)", 5000)

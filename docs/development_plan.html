@@ -254,7 +254,7 @@
                 <strong>SmartTrans 核心願景：</strong> 打造一款極致輕量、複製即翻譯、免付費 API 金鑰且自動修復 PDF 斷行的常駐系統輔助神器。
             </div>
             <ul>
-                <li><strong>複製即翻譯 (Copy to Translate)</strong>：實時監聽系統剪貼簿，複製當下 0.5 秒內完成擷取與翻譯，實現零手動貼上。</li>
+                <li><strong>複製即翻譯 (Copy to Translate)</strong>：實時監聽系統剪貼簿，複製後近乎即時完成擷取與翻譯（實際延遲取決於網路狀況與翻譯引擎回應速度），實現零手動貼上。</li>
                 <li><strong>PDF 段落自動修復 (PDF Text Optimizer)</strong>：內建字串演算法，自動清除非預期換行並接合跨行連字號，還原自然閱讀語感。</li>
                 <li><strong>零成本免費引擎 (Free Multi-Engine)</strong>：整合 Google GTX Free 與 MyMemory Free API，並具備自動故障轉移（Failover）機制。</li>
                 <li><strong>雙模式跨平台 GUI</strong>：支援主對照視窗與半透明懸浮窗（Mini Mode），常駐於系統工作列。</li>
@@ -361,7 +361,8 @@
             </ul>
 
             <h3>3.3 多免費翻譯與字典調度模組 (<code>core/translator.py</code> & <code>core/dictionary.py</code>)</h3>
-            <p>統計 CJK 字元比例，>20% 自動判定為中文（翻譯為英文），其餘判定為英文（翻譯為繁體中文）。當主引擎 Google Free 失敗時，自動無感切換至 MyMemory 備用引擎。若複製內容為單一英文單字，自動查詢 IPA 音標、詞性標籤與例句。</p>
+            <p>統計 CJK 字元比例，>20% 自動判定為中文（翻譯為英文），其餘判定為英文（翻譯為繁體中文）。此門檻未針對邊界情況（如中英夾雜段落）實測，<strong>待優化為混合統計字數的判定方式</strong>，優化前提是不增加新的 UI 控制項或相依套件。</p>
+            <p>當主引擎 Google Free 失敗時，自動切換至 MyMemory 備用引擎。<strong>已知限制：</strong>切換過程對使用者透明（無提示），MyMemory 免費版翻譯品質可能明顯低於 Google Free；目前 Google Free 品質穩定，暫不新增引擎狀態提示 UI，待實際使用後再評估是否需要。若複製內容為單一英文單字，自動查詢 IPA 音標、詞性標籤與例句。</p>
 
             <h3>3.4 雙模式 GUI 介面設計 (<code>ui/main_window.py</code> & <code>ui/float_window.py</code>)</h3>
             <pre><code># 啟動雙模式視窗邏輯範例
@@ -430,6 +431,11 @@ from ui.float_window import FloatingWindow
                         <td>實現多免費引擎（Google Free / MyMemory）自動重試與 Failover；添加請求 Debounce。</td>
                     </tr>
                     <tr>
+                        <td><strong>連續複製時翻譯結果覆蓋錯位</strong></td>
+                        <td>中</td>
+                        <td>與速率限制風險連動：慢請求（如觸發 Failover）可能在快請求之後才回應並覆蓋畫面。已加入「最新請求」比對守衛（<code>_pending_translation_text</code>），過期回應直接捨棄，不覆蓋畫面。<span style="color: var(--accent-emerald);">✔ 已修復</span></td>
+                    </tr>
+                    <tr>
                         <td><strong>高解析度螢幕 (High-DPI) 縮放問題</strong></td>
                         <td>低</td>
                         <td>啟動時注入 <code>QT_AUTO_SCREEN_SCALE_FACTOR=1</code> 確保文字無視窗模糊。</td>
@@ -437,7 +443,7 @@ from ui.float_window import FloatingWindow
                     <tr>
                         <td><strong>剪貼簿死鎖或無窮迴圈</strong></td>
                         <td>高</td>
-                        <td>透過 <code>ignore_next</code> 旗標嚴格區分使用者手動複製與程式內部寫入事件。</td>
+                        <td>透過 <code>ignore_next</code> 旗標嚴格區分使用者手動複製與程式內部寫入事件。原設計中旗標於 debounce 計時器逾時才消費，曾導致內部寫入後 200ms 內使用者的真實複製被誤吞；已修正為訊號一到即消費，不影響後續真實複製。<span style="color: var(--accent-emerald);">✔ 已修復</span></td>
                     </tr>
                     <tr>
                         <td><strong>跨平台視窗置頂行為差異</strong></td>

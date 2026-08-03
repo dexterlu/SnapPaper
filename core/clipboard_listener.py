@@ -38,14 +38,13 @@ class ClipboardListener(QObject):
     def _on_data_changed(self):
         if not self.enabled:
             return
+        if self.ignore_next:
+            self.ignore_next = False
+            return
         # Restart debounce timer
         self.debounce_timer.start()
 
     def _check_clipboard(self):
-        if self.ignore_next:
-            self.ignore_next = False
-            return
-
         text = self.clipboard.text().strip()
         if text and text != self.last_text:
             self.last_text = text
