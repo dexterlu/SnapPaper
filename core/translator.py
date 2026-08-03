@@ -1,0 +1,111 @@
+import urllib.request
+import urllib.parse
+import json
+import re
+import logging
+from typing import Tuple, Optional
+
+logger = logging.getLogger("SnapPaper.Translator")
+
+class TranslationEngine:
+    GOOGLE_FREE = "google_free"
+    MYMEMORY = "mymemory"
+    BING_FREE = "bing_free"
+
+class MultiEngineTranslator:
+    """
+    Handles translation using multiple free endpoints with automatic failover
+    and auto-language detection (EN <-> ZH).
+    """
+
+    USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+    @classmethod
+    def detect_language(cls, text: str) -> Tuple[str, str]:
+        """
+        Auto-detect source language and determine default target language.
+        Returns: (src_lang, target_lang) e.g., ('en', 'zh-TW') or ('zh-CN', 'en')
+        """
+        cleaned = text.strip()
+        cjk_count = len(re.findall(r'[\u4e00-\u9fff]', cleaned))
+        total_len = len(cleaned)
+
+        if total_len == 0:
+            return 'auto', 'zh-TW'
+
+        # If CJK characters make up > 20% of text, assume Chinese source -> Translate to English
+        if cjk_count / max(total_len, 1) > 0.2:
+            return 'zh-CN', 'en'
+        else:
+            # Assume English source -> Translate to Traditional Chinese
+            return 'en', 'zh-TW'
+
+    @classmethod
+    def translate(cls, text: str, src_lang: str = "auto", tgt_lang: str = "auto", engine: str = TranslationEngine.GOOGLE_FREE) -> Tuple[str, str, str]:
+        """
+        Translates text using specified engine with fallback logic.
+        Returns: (translated_text, detected_src, used_engine)
+        """
+        if not text or not text.strip():
+            return "", "", engine
+
+        # Determine auto languages if needed
+        auto_src, auto_tgt = cls.detect_language(text)
+        actual_src = auto_src if src_lang == "auto" else src_lang
+        actual_tgt = auto_tgt if tgt_lang == "auto" else tgt_lang
+
+        # Order of engines to try
+        engines_to_try = [engine]
+        all_engines = [TranslationEngine.GOOGLE_FREE, TranslationEngine.MYMEMORY]
+        for e in all_engines:
+            if e not in engines_to_try:
+                engines_to_try.append(e)
+
+        last_error = ""
+        for eng in engines_to_try:
+            try:
+                if eng == TranslationEngine.GOOGLE_FREE:
+                    result = cls._translate_google_free(text, actual_src, actual_tgt)
+                elif eng == TranslationEngine.MYMEMORY:
+                    result = cls._translate_mymemory(text, actual_src, actual_tgt)
+                else:
+                    result = cls._translate_google_free(text, actual_src, actual_tgt)
+                
+                if result:
+                    return result, actual_src, eng
+            except Exception as ex:
+                last_error = str(ex)
+                logger.warning(f"Engine '{eng}' failed: {ex}. Trying next engine...")
+
+        return f"[Translation Error: {last_error or 'All free engines failed'}]", actual_src, engine
+
+    @classmethod
+    def _translate_google_free(cls, text: str, src: str, tgt: str) -> str:
+        """Calls Google Translate GTX free endpoint."""
+        url = (
+            f"https://translate.googleapis.com/translate_a/single?"
+            f"client=gtx&sl={urllib.parse.quote(src)}&tl={urllib.parse.quote(tgt)}"
+            f"&dt=t&q={urllib.parse.quote(text)}"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
+        with urllib.request.urlopen(req, timeout=8) as response:
+            res_str = response.read().decode('utf-8')
+            data = json.loads(res_str)
+            # Combine chunked sentence translations
+            translated = "".join([item[0] for item in data[0] if item and item[0]])
+            return translated
+
+    @classmethod
+    def _translate_mymemory(cls, text: str, src: str, tgt: str) -> str:
+        """Calls MyMemory Free Translation API."""
+        # MyMemory expects language pair e.g. en|zh-TW
+        src_code = "en" if src == "auto" else src
+        langpair = f"{src_code}|{tgt}"
+        url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(text)}&langpair={urllib.parse.quote(langpair)}"
+        req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
+        with urllib.request.urlopen(req, timeout=8) as response:
+            res_str = response.read().decode('utf-8')
+            data = json.loads(res_str)
+            if data and "responseData" in data and "translatedText" in data["responseData"]:
+                return data["responseData"]["translatedText"]
+            raise ValueError("Invalid MyMemory response format")

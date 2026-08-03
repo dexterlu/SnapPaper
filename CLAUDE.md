@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+SnapPaper (論文快譯通) is a cross-platform (Win11/macOS/Linux) desktop utility built with PyQt6. It watches the system clipboard, auto-translates copied text (EN<->ZH), fixes PDF copy-paste line-break artifacts, and shows dictionary/phonetics lookups for single words. There is no build system, package manager config, or test suite — it's a small, dependency-light Python app plus a static HTML/CSS/JS web preview that mirrors the same UI concept without wiring to any backend.
+
+Note: the project was previously named `CopyTrans`/`cptrans` — you may still see that name in `CopyTrans.spec`, `build/CopyTrans/`, `dist/CopyTrans/`, and old absolute paths baked into `.spec` files.
+
+## Commands
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the desktop app
+python3 app.py
+
+# Run the static web preview (no backend, purely client-side)
+python3 -m http.server 8080 --directory web_app
+
+# Package into a standalone executable (PyInstaller, output in dist/SnapPaper/)
+python3 build.py
+```
+
+There are no linter, formatter, or test commands configured in this repo — none of `requirements.txt`, spec files, or docs define them.
+
+## Architecture
+
+**Entry point**: `app.py` builds the `QApplication`, constructs `ui.main_window.MainWindow`, and wires up the system tray icon/menu (show main, show floating, toggle auto-translate, quit). All real logic lives under `core/` and `ui/`.
+
+**Data flow for the core "copy to translate" feature**:
+1. `core/clipboard_listener.ClipboardListener` polls `QApplication.clipboard()` via its `dataChanged` signal, debounces 200ms, and emits `text_changed(str)`. It exposes `copy_internal_text()` so the app can write to the clipboard (e.g. "copy translation result") without re-triggering itself — check `ignore_next` before assuming a clipboard write path is safe from feedback loops.
+2. `ui.main_window.MainWindow.handle_copied_text()` receives that text, runs it through `core/text_optimizer.TextOptimizer.optimize()` (merges PDF line breaks, fixes hyphenated word wraps like `com-\nmunication`, joins CJK text without inserting spaces) and displays it in the original-text pane.
+3. Translation runs on a background `threading.Thread` (not Qt's thread objects) that calls `core/translator.MultiEngineTranslator.translate()`, then emits a `pyqtSignal` (`translation_finished`) back to the main thread to update the UI — this pattern (worker thread + signal marshalling) is used for both translation and dictionary lookups, since PyQt widgets must only be touched from the main thread.
+4. `MultiEngineTranslator` auto-detects source language by CJK character ratio (`detect_language`) and tries engines in order (Google Translate GTX free endpoint first, then MyMemory free API) with automatic failover on exception.
+5. If the copied text is a single word (`TextOptimizer.is_single_word`) and auto-dictionary is enabled, `core/dictionary.FreeDictionary.lookup()` fetches definitions/phonetics/audio from `api.dictionaryapi.dev` on another background thread.
+
+**UI structure** (`ui/`):
+- `main_window.py` — primary window: toolbar (auto-translate/optimize/pin-top toggles, floating-mode and settings buttons), a splitter with the original-text pane on top and a tab widget below (Translation Result / Dictionary / History).
+- `float_window.py` — frameless, translucent, always-on-top mini window for viewing translations while reading a PDF; drag-to-move is implemented manually via mouse event overrides; communicates back to `MainWindow` via `restore_main_requested` and `copy_requested` signals.
+- `dict_card.py` — renders dictionary lookup results (phonetics, parts of speech, definitions, examples).
+- `settings_dialog.py` — modal dialog for editing `SettingsManager` values.
+- `styles.py` — centralized QSS ("Modern Dark" theme) returned by `QSSStyles.get_style()`.
+
+**Settings persistence**: `core/settings.py`'s `SettingsManager` merges `DEFAULT_SETTINGS` with JSON loaded from `~/.config/snappaper/config.json`, and writes through on every `set()` call. When adding a new configurable behavior, add its default here and read it via `self.settings_mgr.get(key, default)` rather than hardcoding.
+
+**Web preview** (`web_app/`): a standalone `index.html`/`style.css`/`script.js` that reimplements the same look/feel in the browser. It is not connected to `core/`'s Python logic — any behavior change made in `core/` (e.g. line-break optimization rules, engine failover order) needs to be ported separately into `script.js` if the web preview should stay in sync.
+
+**Packaging**: `build.py` shells out to `PyInstaller` (`--onedir --windowed --name SnapPaper`) using `app.py` as the entry script; output lands in `dist/SnapPaper/`. The `.spec` files (`SnapPaper.spec`, and the stale `CopyTrans.spec`) are PyInstaller-generated and reference an old absolute path (`/media/js/exDisk/repos/cptrans/app.py`) — running `build.py` regenerates them rather than reusing what's checked in.

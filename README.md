@@ -1,0 +1,112 @@
+# ⚡ SnapPaper - 論文快譯通 (Cross-Platform SnapPaper)
+
+> 專為 Win11 / macOS / Linux 設計的常駐系統剪貼簿翻譯、PDF 段落優化與英漢字典工具。
+
+---
+
+## 🌟 核心特色 (Key Features)
+
+1. **複製即翻譯 (Copy to Translate)**：
+   - 無需繁瑣的 `Ctrl+C` ➔ 切換視窗 ➔ `Ctrl+V` ➔ 點擊翻譯。
+   - 只需在任何地方 (PDF 閱讀器、瀏覽器、Word、IDE) 複製文字，小程式自動捕捉剪貼簿並在 0.5 秒內呈現翻譯結果。
+
+2. **PDF 段落斷行優化 (PDF Line-Break Optimizer)**：
+   - 解決論文 PDF 複製文字時常見的**非預期換行、斷句碎片、連字號 (`hyphen-\nated`)** 造成的翻譯亂碼問題。
+   - 自動將句中斷行合併為完整段落，還原自然閱讀語感。
+
+3. **免費雙翻譯引擎 (Free Translation Engines)**：
+   - 預設整合 **Google Translate Free GTX 引擎** 與 **MyMemory Free API**。
+   - **完全免費、無需註冊或填寫付費 API Key**。
+   - 具備自動故障轉移 (Failover) 機制，確保翻譯絕不中斷。
+
+4. **自動雙向語言偵測 (Auto EN <--> ZH)**：
+   - 複製英文自動翻譯為繁體/簡體中文。
+   - 複製中文自動翻譯為英文。
+
+5. **英漢字典與音標學習 (Dictionary & Phonetics)**：
+   - 當複製單個英文單字時，自動觸發英漢字典，顯示 **IPA 音標、詞性分類 (名詞/動詞/形容詞)、詳細釋義與例句**。
+   - 支援語音朗讀 (Text-to-Speech)。
+
+6. **跨平台常駐與懸浮窗模式 (Cross-Platform & Mini Floating Mode)**：
+   - **主視窗模式**：提供雙欄對照、歷史記錄、字數統計與詳細設定。
+   - **懸浮窗模式 (Mini Window)**：輕量化半透明懸浮視窗，邊看 PDF 邊閱讀翻譯，省空間不遮擋畫面。
+   - **系統托盤常駐 (System Tray Icon)**：可一鍵暫停/啟用監聽或切換視窗。
+
+---
+
+## 📁 專案架構 (Project Architecture)
+
+```
+cptrans/
+├── app.py                      # 桌面應用程式主入口 (PyQt6 System Tray & App)
+├── build.py                    # PyInstaller 打包指令檔 (.exe / .app / binary)
+├── requirements.txt            # Python 依賴清單
+├── core/                       # 核心功能模組
+│   ├── clipboard_listener.py   # 系統剪貼簿監聽器
+│   ├── text_optimizer.py       # PDF 段落斷行優化與連字號修復演算法
+│   ├── translator.py           # 多免費引擎調度與自動切換
+│   ├── dictionary.py           # 開放英漢字典與音標 API
+│   └── settings.py             # 設定檔持久化 (~/.config/snappaper/config.json)
+├── ui/                         # 桌面 UI 介面模組
+│   ├── main_window.py          # 主介面雙欄對照視窗
+│   ├── float_window.py         # 輕量懸浮窗 (Floating Mini Window)
+│   ├── dict_card.py            # 字典結果卡片元件
+│   ├── settings_dialog.py      # 設定對話框
+│   └── styles.py               # Modern Dark QSS 視覺主題
+├── docs/                       # 專案文件資料夾
+│   └── development_plan.html   # HTML 規格與開發計畫書
+└── web_app/                    # 網頁版應用程式 (HTML/CSS/JS)
+    ├── index.html
+    ├── style.css
+    └── script.js
+```
+
+---
+
+## 🚀 快速開始 (Quick Start)
+
+### 1. 執行桌面原生應用程式 (Python 3 + PyQt6)
+
+#### 安裝依賴庫
+```bash
+pip install -r requirements.txt
+```
+
+#### 啟動應用程式
+```bash
+python3 app.py
+```
+
+---
+
+### 2. 執行網頁版應用程式 (Web Preview)
+
+若希望在瀏覽器中直接測試使用：
+
+```bash
+# 使用 Python 內建 HTTP 伺服器啟動網頁版
+python3 -m http.server 8080 --directory web_app
+```
+開啓瀏覽器造訪： `http://localhost:8080`
+
+---
+
+## 📦 打包為獨立執行檔 (Packaging for Win11 / macOS / Linux)
+
+利用 PyInstaller 可以將程式打包成無須安裝 Python 環境的單一執行檔：
+
+```bash
+python3 build.py
+```
+打包完成後執行檔將儲存於 `dist/SnapPaper/` 目錄中。
+- **Windows**: `SnapPaper.exe`
+- **macOS**: `SnapPaper.app`
+- **Linux**: `SnapPaper`
+
+---
+
+## 💡 實用小技巧 (Tips & Best Practices)
+
+- **避免循環複製**：CopyTrans 內建剪貼簿保護，當您在 CopyTrans 內點擊「複製翻譯結果」時，不會再次觸發自我翻譯。
+- **懸浮窗置頂**：可以在主介面右上方勾選「Pin Top / 視窗置頂」，讓 CopyTrans 永遠浮在 PDF 閱讀器 (如 Adobe Acrobat, Sumatrapdf, Edge) 上方。
+- **快捷鍵**：在主視窗按下 `Ctrl + Enter` 可手動重新觸發翻譯。

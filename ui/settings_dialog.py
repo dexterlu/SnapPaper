@@ -1,0 +1,116 @@
+from PyQt6.QtWidgets import (
+    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QCheckBox,
+    QSlider, QPushButton, QGroupBox, QFormLayout
+)
+from PyQt6.QtCore import Qt
+from core.settings import SettingsManager
+
+class SettingsDialog(QDialog):
+    """Settings configuration dialog for CopyTrans."""
+
+    def __init__(self, settings_mgr: SettingsManager, parent=None):
+        super().__init__(parent)
+        self.settings_mgr = settings_mgr
+        self.setWindowTitle("SnapPaper Settings - 偏好設定")
+        self.setFixedSize(420, 480)
+        self.init_ui()
+
+    def init_ui(self):
+        layout = QVBoxLayout(self)
+
+        # General Settings Group
+        gen_group = QGroupBox("General Options / 常規設定")
+        gen_layout = QVBoxLayout(gen_group)
+
+        self.cb_auto_trans = QCheckBox("Auto-Translate on Copy / 複製時自動翻譯")
+        self.cb_auto_trans.setChecked(self.settings_mgr.get("auto_translate_on_copy", True))
+
+        self.cb_optimize = QCheckBox("Optimize PDF Line Breaks / 優化 PDF 段落斷行")
+        self.cb_optimize.setChecked(self.settings_mgr.get("optimize_line_breaks", True))
+
+        self.cb_always_top = QCheckBox("Always on Top / 視窗保持最上層")
+        self.cb_always_top.setChecked(self.settings_mgr.get("always_on_top", True))
+
+        self.cb_dict = QCheckBox("Auto Word Lookup / 單字自動查字典")
+        self.cb_dict.setChecked(self.settings_mgr.get("auto_dictionary_lookup", True))
+
+        gen_layout.addWidget(self.cb_auto_trans)
+        gen_layout.addWidget(self.cb_optimize)
+        gen_layout.addWidget(self.cb_always_top)
+        gen_layout.addWidget(self.cb_dict)
+
+        # Translation Engine & Language Group
+        engine_group = QGroupBox("Translation & Language / 翻譯引擎與語言")
+        form_layout = QFormLayout(engine_group)
+
+        self.combo_engine = QComboBox()
+        self.combo_engine.addItem("Google Translate (Free 免費引擎)", "google_free")
+        self.combo_engine.addItem("MyMemory (Free 免費引擎)", "mymemory")
+        
+        current_engine = self.settings_mgr.get("translation_engine", "google_free")
+        index = self.combo_engine.findData(current_engine)
+        if index >= 0:
+            self.combo_engine.setCurrentIndex(index)
+
+        self.combo_src = QComboBox()
+        self.combo_src.addItem("Auto Detect (自動偵測)", "auto")
+        self.combo_src.addItem("English (英文)", "en")
+        self.combo_src.addItem("Chinese (中文)", "zh-CN")
+
+        self.combo_tgt = QComboBox()
+        self.combo_tgt.addItem("Auto Detect (英文<->中文)", "auto")
+        self.combo_tgt.addItem("Traditional Chinese (繁體中文)", "zh-TW")
+        self.combo_tgt.addItem("Simplified Chinese (簡體中文)", "zh-CN")
+        self.combo_tgt.addItem("English (英文)", "en")
+
+        form_layout.addRow("Translation Engine:", self.combo_engine)
+        form_layout.addRow("Source Language:", self.combo_src)
+        form_layout.addRow("Target Language:", self.combo_tgt)
+
+        # Appearance Settings Group
+        app_group = QGroupBox("Appearance / 外觀調整")
+        app_layout = QFormLayout(app_group)
+
+        self.opacity_slider = QSlider(Qt.Orientation.Horizontal)
+        self.opacity_slider.setRange(50, 100) # 50% to 100%
+        val = int(self.settings_mgr.get("window_opacity", 0.95) * 100)
+        self.opacity_slider.setValue(val)
+
+        self.opacity_val_lbl = QLabel(f"{val}%")
+        self.opacity_slider.valueChanged.connect(lambda v: self.opacity_val_lbl.setText(f"{v}%"))
+
+        op_box = QHBoxLayout()
+        op_box.addWidget(self.opacity_slider)
+        op_box.addWidget(self.opacity_val_lbl)
+
+        app_layout.addRow("Window Opacity / 透明度:", op_box)
+
+        layout.addWidget(gen_group)
+        layout.addWidget(engine_group)
+        layout.addWidget(app_group)
+
+        # Bottom Action Buttons
+        btn_layout = QHBoxLayout()
+        save_btn = QPushButton("Save / 儲存設定")
+        save_btn.setObjectName("accent_btn")
+        save_btn.clicked.connect(self._on_save)
+
+        cancel_btn = QPushButton("Cancel / 取消")
+        cancel_btn.clicked.connect(self.reject)
+
+        btn_layout.addStretch()
+        btn_layout.addWidget(cancel_btn)
+        btn_layout.addWidget(save_btn)
+
+        layout.addLayout(btn_layout)
+
+    def _on_save(self):
+        self.settings_mgr.set("auto_translate_on_copy", self.cb_auto_trans.isChecked())
+        self.settings_mgr.set("optimize_line_breaks", self.cb_optimize.isChecked())
+        self.settings_mgr.set("always_on_top", self.cb_always_top.isChecked())
+        self.settings_mgr.set("auto_dictionary_lookup", self.cb_dict.isChecked())
+        self.settings_mgr.set("translation_engine", self.combo_engine.currentData())
+        self.settings_mgr.set("source_language", self.combo_src.currentData())
+        self.settings_mgr.set("target_language", self.combo_tgt.currentData())
+        self.settings_mgr.set("window_opacity", self.opacity_slider.value() / 100.0)
+        self.accept()

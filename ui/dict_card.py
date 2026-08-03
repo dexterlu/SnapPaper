@@ -1,0 +1,116 @@
+from PyQt6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QFrame
+)
+from PyQt6.QtCore import Qt, pyqtSignal
+from typing import Dict, Any, Optional
+
+class DictCardWidget(QFrame):
+    """
+    Renders dictionary lookup result cards with phonetics, definitions,
+    and example sentences.
+    """
+    speak_requested = pyqtSignal(str) # Emits word to pronounce
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("pane_card")
+        self.init_ui()
+
+    def init_ui(self):
+        self.layout = QVBoxLayout(self)
+        self.layout.setContentsMargins(12, 12, 12, 12)
+        self.layout.setSpacing(10)
+
+        # Header Row: Word + Phonetic + Play TTS button
+        self.header_layout = QHBoxLayout()
+        
+        self.word_label = QLabel("Word Lookup")
+        self.word_label.setStyleSheet("font-size: 18px; font-weight: bold; color: #89B4FA;")
+        
+        self.phonetic_label = QLabel("")
+        self.phonetic_label.setObjectName("badge")
+        
+        self.tts_btn = QPushButton("🔊 Listen")
+        self.tts_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.tts_btn.clicked.connect(self._on_tts_clicked)
+        self.tts_btn.hide()
+
+        self.header_layout.addWidget(self.word_label)
+        self.header_layout.addWidget(self.phonetic_label)
+        self.header_layout.addWidget(self.tts_btn)
+        self.header_layout.addStretch()
+
+        self.layout.addLayout(self.header_layout)
+
+        # Scroll area for definition contents
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setStyleSheet("QScrollArea { border: none; background: transparent; }")
+        
+        self.content_container = QWidget()
+        self.content_layout = QVBoxLayout(self.content_container)
+        self.content_layout.setContentsMargins(0, 0, 0, 0)
+        self.content_layout.setSpacing(8)
+        
+        self.placeholder_label = QLabel("Copy a single word to view dictionary definition & phonetics.")
+        self.placeholder_label.setStyleSheet("color: #6C7086; font-style: italic;")
+        self.content_layout.addWidget(self.placeholder_label)
+        
+        self.scroll.setWidget(self.content_container)
+        self.layout.addWidget(self.scroll)
+
+    def set_dict_data(self, data: Optional[Dict[str, Any]], word: str = ""):
+        """Populates widget with dictionary data."""
+        # Clear existing definition labels
+        for i in reversed(range(self.content_layout.count())):
+            widget = self.content_layout.itemAt(i).widget()
+            if widget:
+                widget.setParent(None)
+
+        if not data:
+            self.word_label.setText(word if word else "Dictionary")
+            self.phonetic_label.setText("")
+            self.tts_btn.hide()
+            lbl = QLabel(f"No dictionary entry found for '{word}'." if word else "Copy a single word to view definition.")
+            lbl.setStyleSheet("color: #6C7086; font-style: italic;")
+            self.content_layout.addWidget(lbl)
+            return
+
+        self.word_label.setText(data.get('word', ''))
+        phonetic = data.get('phonetic', '')
+        if phonetic:
+            self.phonetic_label.setText(phonetic)
+            self.phonetic_label.show()
+        else:
+            self.phonetic_label.hide()
+
+        self.tts_btn.show()
+
+        meanings = data.get('meanings', [])
+        for m in meanings:
+            part = m.get('partOfSpeech', '')
+            part_badge = QLabel(f"● {part}")
+            part_badge.setStyleSheet("font-weight: bold; color: #F5E0DC; font-size: 13px; margin-top: 4px;")
+            self.content_layout.addWidget(part_badge)
+
+            for idx, d in enumerate(m.get('definitions', []), start=1):
+                def_text = d.get('definition', '')
+                ex_text = d.get('example', '')
+                
+                def_lbl = QLabel(f"{idx}. {def_text}")
+                def_lbl.setWordWrap(True)
+                def_lbl.setStyleSheet("color: #CDD6F4; font-size: 13px; margin-left: 10px;")
+                self.content_layout.addWidget(def_lbl)
+
+                if ex_text:
+                    ex_lbl = QLabel(f"   Example: \"{ex_text}\"")
+                    ex_lbl.setWordWrap(True)
+                    ex_lbl.setStyleSheet("color: #A6ADC8; font-style: italic; font-size: 12px; margin-left: 16px;")
+                    self.content_layout.addWidget(ex_lbl)
+
+        self.content_layout.addStretch()
+
+    def _on_tts_clicked(self):
+        word = self.word_label.text()
+        if word:
+            self.speak_requested.emit(word)

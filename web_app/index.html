@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapPaper - 論文快譯通 (PDF/論文段落翻譯神器)</title>
+    <meta name="description" content="SnapPaper - 跨平台複製即翻小工具，支援 PDF 段落斷行優化、免費雙翻譯引擎與英漢字典功能。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Header Navbar -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-text">
+                    <h1>SnapPaper</h1>
+                    <span class="sub-title">論文快譯通 & PDF 斷行優化神器</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="status-pill active" id="listeningStatus">
+                    <span class="dot"></span>
+                    <span class="status-text">剪貼簿自動監聽中</span>
+                </div>
+                <button class="btn btn-secondary" id="btnToggleFloating">🔍 懸浮窗模式</button>
+                <button class="btn btn-primary" id="btnSettings">⚙️ 設定</button>
+            </div>
+        </header>
+
+        <!-- Main Toolbar Switchers -->
+        <div class="toolbar-card">
+            <label class="switch-control">
+                <input type="checkbox" id="toggleAutoTranslate" checked>
+                <span class="slider"></span>
+                <span class="label-text">⚡ 複製時自動翻譯 (Copy to Translate)</span>
+            </label>
+
+            <label class="switch-control">
+                <input type="checkbox" id="toggleLineBreakOpt" checked>
+                <span class="slider"></span>
+                <span class="label-text">📑 PDF 段落斷行優化 (Remove PDF line breaks)</span>
+            </label>
+
+            <div class="engine-selector">
+                <label for="engineSelect">翻譯引擎：</label>
+                <select id="engineSelect" class="select-input">
+                    <option value="google_free">Google Translate (免費)</option>
+                    <option value="mymemory">MyMemory (免費)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Main Workspace Split Grid -->
+        <main class="workspace-grid">
+            <!-- Left Pane: Source Input -->
+            <section class="card-pane">
+                <div class="pane-header">
+                    <span class="pane-title">📄 複製原文 (Original Text)</span>
+                    <div class="header-actions">
+                        <span class="char-count" id="charCount">0 字</span>
+                        <button class="btn-icon" id="btnClearText" title="清空文字">🧹 清空</button>
+                        <button class="btn btn-accent" id="btnManualTranslate">🚀 翻譯</button>
+                    </div>
+                </div>
+                <textarea id="srcText" placeholder="請將論文 PDF 或網頁文章複製到剪貼簿，系統將自動擷取並優化斷行...&#10;&#10;【範例】&#10;This is a long para-&#10;graph copied from an arXiv PDF paper. It has&#10;unnecessary line breaks inside sentences."></textarea>
+            </section>
+
+            <!-- Right Pane: Target Output & Tabs -->
+            <section class="card-pane">
+                <div class="tab-header">
+                    <button class="tab-btn active" data-tab="tabTranslation">🌐 翻譯結果</button>
+                    <button class="tab-btn" data-tab="tabDict">📖 英漢字典</button>
+                    <button class="tab-btn" data-tab="tabHistory">📜 歷史紀錄</button>
+                </div>
+
+                <div class="tab-content-container">
+                    <!-- Tab 1: Translation Result -->
+                    <div class="tab-pane active" id="tabTranslation">
+                        <div class="pane-header">
+                            <span class="engine-badge" id="currentEngineBadge">Google Free</span>
+                            <button class="btn btn-secondary btn-sm" id="btnCopyResult">📋 複製結果</button>
+                        </div>
+                        <div class="output-box" id="targetText">
+                            翻譯結果將立即顯示於此...
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Dictionary Lookup -->
+                    <div class="tab-pane" id="tabDict">
+                        <div class="dict-card" id="dictCard">
+                            <div class="dict-header">
+                                <h3 id="dictWord">awesome</h3>
+                                <span class="dict-phonetic" id="dictPhonetic">/ˈɔːsəm/</span>
+                                <button class="btn-icon" id="btnSpeak" title="朗讀">🔊</button>
+                            </div>
+                            <div class="dict-meanings" id="dictMeanings">
+                                <!-- Dynamic meanings -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: History -->
+                    <div class="tab-pane" id="tabHistory">
+                        <div class="history-list" id="historyList">
+                            <p class="empty-tip">尚無歷史紀錄</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Mini Window Modal (Preview) -->
+        <div class="float-window-overlay" id="floatOverlay" style="display: none;">
+            <div class="float-window" id="floatWindow">
+                <div class="float-header" id="floatHeader">
+                    <span class="float-title">⚡ SnapPaper Mini</span>
+                    <div class="float-controls">
+                        <button class="btn-icon-sm" id="btnFloatCopy" title="複製">📋</button>
+                        <button class="btn-icon-sm" id="btnFloatClose" title="關閉">✕</button>
+                    </div>
+                </div>
+                <div class="float-body" id="floatBody">
+                    即時翻譯結果...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
