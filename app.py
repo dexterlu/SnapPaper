@@ -7,49 +7,32 @@ Main entry point for Win11, macOS, and Linux desktop application.
 import sys
 import os
 import signal
-from pathlib import Path
 from PyQt6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
-from PyQt6.QtGui import QIcon, QAction, QPixmap, QColor, QPainter
-from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QAction
 
 from ui.main_window import MainWindow
+from ui.icons import load_app_icon
 
-ASSETS_DIR = Path(__file__).parent / "assets"
+def set_windows_taskbar_identity():
+    """Gives this process its own Application User Model ID on Windows.
 
-def create_fallback_icon():
-    """Generates a dynamic 32x32 QIcon, used only if the logo asset is absent."""
-    pixmap = QPixmap(32, 32)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-
-    # Circle background
-    painter.setBrush(QColor("#89B4FA"))
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.drawEllipse(2, 2, 28, 28)
-
-    # Letter 'S' text
-    painter.setPen(QColor("#11111B"))
-    font = painter.font()
-    font.setPixelSize(18)
-    font.setBold(True)
-    painter.setFont(font)
-    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "S")
-    painter.end()
-
-    return QIcon(pixmap)
-
-def load_app_icon():
-    """Loads the SnapPaper logo as the app/tray icon, falling back to a
-    generated placeholder if the asset is missing."""
-    logo_path = ASSETS_DIR / "logo.png"
-    if logo_path.exists():
-        return QIcon(str(logo_path))
-    return create_fallback_icon()
+    Without this, Windows groups/identifies python.exe-launched GUI apps
+    under the generic Python icon on the taskbar instead of the window's
+    own icon (a well-known python.exe launcher quirk) - setting an explicit
+    AppUserModelID before any window is created fixes that."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SnapPaper.ClipboardTranslator")
+    except Exception as e:
+        print(f"[App] Could not set Windows taskbar identity: {e}")
 
 def main():
     # Enable High DPI scaling
     os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "1"
+
+    set_windows_taskbar_identity()
 
     app = QApplication(sys.argv)
     app.setApplicationName("SnapPaper")
@@ -61,9 +44,8 @@ def main():
     # Allow graceful Ctrl+C exit in Linux/macOS terminal
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
-    # Initialize main window
+    # Initialize main window (sets its own window icon via ui.icons.load_app_icon)
     window = MainWindow()
-    window.setWindowIcon(app_icon)
     window.show()
 
     # System Tray Icon Setup

@@ -1,13 +1,12 @@
 import sys
 import threading
-from pathlib import Path
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit,
     QPushButton, QCheckBox, QComboBox, QSplitter, QTabWidget, QListWidget,
     QListWidgetItem, QStatusBar, QFrame, QApplication, QMessageBox, QDialog
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QTimer
-from PyQt6.QtGui import QIcon, QPixmap, QFont, QKeySequence, QShortcut
+from PyQt6.QtGui import QPixmap, QFont, QKeySequence, QShortcut
 
 from core.settings import SettingsManager
 from core.clipboard_listener import ClipboardListener
@@ -18,8 +17,7 @@ from ui.styles import QSSStyles
 from ui.dict_card import DictCardWidget
 from ui.float_window import FloatingWindow
 from ui.settings_dialog import SettingsDialog
-
-LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "logo.png"
+from ui.icons import load_app_icon, LOGO_PATH
 
 class MainWindow(QMainWindow):
     """
@@ -53,8 +51,7 @@ class MainWindow(QMainWindow):
 
     def init_ui(self):
         self.setWindowTitle("SnapPaper - 複製即翻 (論文閱讀與段落翻譯神器)")
-        if LOGO_PATH.exists():
-            self.setWindowIcon(QIcon(str(LOGO_PATH)))
+        self.setWindowIcon(load_app_icon())
         self.resize(850, 600)
         self.setMinimumSize(600, 450)
 
