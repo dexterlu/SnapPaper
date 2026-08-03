@@ -7,24 +7,27 @@ Main entry point for Win11, macOS, and Linux desktop application.
 import sys
 import os
 import signal
+from pathlib import Path
 from PyQt6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
 from PyQt6.QtGui import QIcon, QAction, QPixmap, QColor, QPainter
 from PyQt6.QtCore import Qt
 
 from ui.main_window import MainWindow
 
-def create_tray_icon():
-    """Generates a dynamic 32x32 QIcon for system tray if icon file is absent."""
+ASSETS_DIR = Path(__file__).parent / "assets"
+
+def create_fallback_icon():
+    """Generates a dynamic 32x32 QIcon, used only if the logo asset is absent."""
     pixmap = QPixmap(32, 32)
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    
+
     # Circle background
     painter.setBrush(QColor("#89B4FA"))
     painter.setPen(Qt.PenStyle.NoPen)
     painter.drawEllipse(2, 2, 28, 28)
-    
+
     # Letter 'S' text
     painter.setPen(QColor("#11111B"))
     font = painter.font()
@@ -33,8 +36,16 @@ def create_tray_icon():
     painter.setFont(font)
     painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "S")
     painter.end()
-    
+
     return QIcon(pixmap)
+
+def load_app_icon():
+    """Loads the SnapPaper logo as the app/tray icon, falling back to a
+    generated placeholder if the asset is missing."""
+    logo_path = ASSETS_DIR / "logo.png"
+    if logo_path.exists():
+        return QIcon(str(logo_path))
+    return create_fallback_icon()
 
 def main():
     # Enable High DPI scaling
@@ -44,15 +55,19 @@ def main():
     app.setApplicationName("SnapPaper")
     app.setOrganizationName("SnapPaper")
 
+    app_icon = load_app_icon()
+    app.setWindowIcon(app_icon)
+
     # Allow graceful Ctrl+C exit in Linux/macOS terminal
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
     # Initialize main window
     window = MainWindow()
+    window.setWindowIcon(app_icon)
     window.show()
 
     # System Tray Icon Setup
-    tray_icon = QSystemTrayIcon(create_tray_icon(), app)
+    tray_icon = QSystemTrayIcon(app_icon, app)
     tray_icon.setToolTip("SnapPaper - 論文快譯通 (雙擊顯示主視窗)")
 
     # Tray Menu

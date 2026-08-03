@@ -24,8 +24,17 @@ def build():
         "--windowed",           # Hide console window
         "--name", "SnapPaper",
         "--clean",
-        str(main_script)
+        "--add-data", f"{current_dir / 'assets'}{os.pathsep}assets",
     ]
+
+    # PyInstaller's --icon expects a platform-native format: .ico on Windows,
+    # .icns on macOS. Skip it elsewhere rather than pass an incompatible file.
+    if sys.platform == "win32":
+        icon_path = current_dir / "assets" / "logo.ico"
+        if icon_path.exists():
+            cmd += ["--icon", str(icon_path)]
+
+    cmd.append(str(main_script))
 
     print(f"Executing: {' '.join(cmd)}")
     result = subprocess.run(cmd, cwd=current_dir)

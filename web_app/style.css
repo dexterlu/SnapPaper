@@ -59,14 +59,10 @@ body {
 }
 
 .logo-icon {
-    font-size: 24px;
     width: 44px;
     height: 44px;
-    background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+    object-fit: cover;
     border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
 }
 

@@ -1,12 +1,13 @@
 import sys
 import threading
+from pathlib import Path
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit,
     QPushButton, QCheckBox, QComboBox, QSplitter, QTabWidget, QListWidget,
     QListWidgetItem, QStatusBar, QFrame, QApplication, QMessageBox, QDialog
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QTimer
-from PyQt6.QtGui import QIcon, QFont, QKeySequence, QShortcut
+from PyQt6.QtGui import QIcon, QPixmap, QFont, QKeySequence, QShortcut
 
 from core.settings import SettingsManager
 from core.clipboard_listener import ClipboardListener
@@ -17,6 +18,8 @@ from ui.styles import QSSStyles
 from ui.dict_card import DictCardWidget
 from ui.float_window import FloatingWindow
 from ui.settings_dialog import SettingsDialog
+
+LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "logo.png"
 
 class MainWindow(QMainWindow):
     """
@@ -50,6 +53,8 @@ class MainWindow(QMainWindow):
 
     def init_ui(self):
         self.setWindowTitle("SnapPaper - 複製即翻 (論文閱讀與段落翻譯神器)")
+        if LOGO_PATH.exists():
+            self.setWindowIcon(QIcon(str(LOGO_PATH)))
         self.resize(850, 600)
         self.setMinimumSize(600, 450)
 
@@ -67,6 +72,15 @@ class MainWindow(QMainWindow):
         top_bar.setObjectName("top_bar")
         top_bar_layout = QHBoxLayout(top_bar)
         top_bar_layout.setContentsMargins(8, 4, 8, 4)
+        top_bar_layout.setSpacing(8)
+
+        self.logo_lbl = QLabel()
+        if LOGO_PATH.exists():
+            logo_pixmap = QPixmap(str(LOGO_PATH)).scaled(
+                24, 24, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
+            )
+            self.logo_lbl.setPixmap(logo_pixmap)
+        self.logo_lbl.setFixedSize(24, 24)
 
         self.status_badge = QLabel("⚡ Listening")
         self.status_badge.setObjectName("badge")
@@ -91,6 +105,7 @@ class MainWindow(QMainWindow):
         self.settings_btn = QPushButton("⚙️ Settings")
         self.settings_btn.clicked.connect(self.open_settings_dialog)
 
+        top_bar_layout.addWidget(self.logo_lbl)
         top_bar_layout.addWidget(self.status_badge)
         top_bar_layout.addWidget(self.cb_auto_translate)
         top_bar_layout.addWidget(self.cb_optimize_breaks)
