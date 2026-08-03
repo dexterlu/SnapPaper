@@ -41,8 +41,11 @@ class TextOptimizer:
             if not p:
                 continue
 
-            # 1. Fix hyphenation at line breaks: e.g. "com- \n munication" -> "communication"
-            p = re.sub(r'(\b[a-zA-Z]+)-\n\s*([a-zA-Z]+\b)', r'\1\2', p)
+            # 0. Clean common PDF ligature and inline citation spacing artifacts
+            p = p.replace('ﬁ', 'fi').replace('ﬂ', 'fl')
+
+            # 1. Fix hyphenation at line breaks: e.g. "com- \n munication" or "com-\nmunication" -> "communication"
+            p = re.sub(r'(\b[a-zA-Z]+)-\s*\n\s*([a-zA-Z]+\b)', r'\1\2', p)
 
             # 2. Join lines within paragraph
             lines = [line.strip() for line in p.split('\n') if line.strip()]
@@ -51,8 +54,8 @@ class TextOptimizer:
 
             merged = lines[0]
             for line in lines[1:]:
-                # Check list items or numbered headers (keep newlines for bullet points/numbers)
-                if re.match(r'^(\d+[\.\)]|[\•\*\-\+])\s', line):
+                # Check list items or numbered headers (keep newlines for bullet points/numbers like 1., (1), [1], •, -, +)
+                if re.match(r'^(\d+[\.\)]|\[\d+\]|[\•\*\-\+])\s', line):
                     merged += '\n' + line
                     continue
 
@@ -70,3 +73,4 @@ class TextOptimizer:
             optimized_paragraphs.append(merged)
 
         return '\n\n'.join(optimized_paragraphs)
+

@@ -1,5 +1,6 @@
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QPushButton, QGraphicsDropShadowEffect
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QPushButton,
+    QGraphicsDropShadowEffect, QSizeGrip, QSlider
 )
 from PyQt6.QtCore import Qt, QPoint, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QMouseEvent
@@ -24,7 +25,8 @@ class FloatingWindow(QWidget):
             Qt.WindowType.Tool
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.resize(360, 240)
+        self.resize(380, 260)
+        self.setMinimumSize(250, 150)
 
         # Outer Layout with Margin for Drop Shadow
         outer_layout = QVBoxLayout(self)
@@ -95,12 +97,39 @@ class FloatingWindow(QWidget):
                 padding: 6px;
             }
         """)
-
         panel_layout.addWidget(self.trans_text)
+
+        # Footer Bar: Opacity Slider + SizeGrip
+        footer_layout = QHBoxLayout()
+        footer_layout.setContentsMargins(0, 0, 0, 0)
+        footer_layout.setSpacing(6)
+
+        opacity_lbl = QLabel("💧 Opacity:")
+        opacity_lbl.setStyleSheet("color: #A6ADC8; font-size: 11px;")
+
+        self.opacity_slider = QSlider(Qt.Orientation.Horizontal)
+        self.opacity_slider.setRange(30, 100)
+        self.opacity_slider.setValue(95)
+        self.opacity_slider.setFixedWidth(80)
+        self.opacity_slider.setToolTip("Adjust Window Opacity")
+        self.opacity_slider.valueChanged.connect(self._on_opacity_changed)
+
+        size_grip = QSizeGrip(self)
+        size_grip.setStyleSheet("width: 14px; height: 14px;")
+
+        footer_layout.addWidget(opacity_lbl)
+        footer_layout.addWidget(self.opacity_slider)
+        footer_layout.addStretch()
+        footer_layout.addWidget(size_grip)
+
+        panel_layout.addLayout(footer_layout)
         outer_layout.addWidget(self.panel)
 
     def set_translation(self, text: str):
         self.trans_text.setText(text)
+
+    def _on_opacity_changed(self, value: int):
+        self.setWindowOpacity(value / 100.0)
 
     def mousePressEvent(self, event: QMouseEvent):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -119,3 +148,4 @@ class FloatingWindow(QWidget):
         text = self.trans_text.toPlainText()
         if text:
             self.copy_requested.emit(text)
+
