@@ -12,6 +12,7 @@ from PyQt6.QtGui import QAction
 
 from ui.main_window import MainWindow
 from ui.icons import load_app_icon
+from core.version import __version__
 
 def set_windows_taskbar_identity():
     """Gives this process its own Application User Model ID on Windows.
@@ -36,6 +37,7 @@ def main():
 
     app = QApplication(sys.argv)
     app.setApplicationName("SnapPaper")
+    app.setApplicationVersion(__version__)
     app.setOrganizationName("SnapPaper")
 
     app_icon = load_app_icon()

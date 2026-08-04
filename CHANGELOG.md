@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to SnapPaper will be documented in this file.
+
+## [1.0.0] - 2026-08-04
+
+First public release.
+
+### Features
+
+- **Copy-to-translate**: the system clipboard is watched in the background; text copied from any app (PDF reader, browser, Word, …) is automatically translated (EN↔ZH) via free Google Translate / MyMemory engines, with automatic failover between them.
+- **PDF line-break optimizer**: repairs the copy-paste artifacts PDFs are notorious for — merges hard-wrapped lines back into flowing paragraphs, fixes hyphenated word breaks (`com-\nmunication`), and joins CJK text without inserting spurious spaces.
+- **Dictionary & phonetics lookup**: copying a single English word shows its definitions, part of speech, IPA phonetics, and example sentences.
+- **Floating mini window**: a translucent, resizable, always-on-top window for reading translations while working in another app, with its own opacity slider.
+- **Light / Dark / Follow System themes**: One Dark (dark) and One Light (light) palettes applied consistently across the main window, settings dialog, floating window, and dictionary card; "Follow System" resolves from the OS's own light/dark preference.
+- **Translation history**: past translations are kept for quick recall within the session.
+- **System tray**: pause/resume clipboard listening, jump to the floating window, or quit, without keeping the main window open.
