@@ -105,6 +105,18 @@ python3 build.py
 
 ---
 
+## 🍎 macOS 下載後無法開啟？(macOS Gatekeeper)
+
+從 [Releases](https://github.com/dexterlu/SnapPaper/releases) 頁面用瀏覽器下載的 `SnapPaper-*-macos.zip`，macOS 會自動加上下載隔離標記 (`com.apple.quarantine`)。由於這個 app 目前只有 ad-hoc 簽章、沒有 Apple Developer ID 簽署與 notarization，Gatekeeper 會擋下並顯示「SnapPaper 已損毀，無法打開」（實際上檔案沒有損毀）。
+
+解壓縮後，在終端機執行以下指令移除隔離標記即可正常開啟：
+
+```bash
+xattr -cr /path/to/SnapPaper.app
+```
+
+---
+
 ## 💡 實用小技巧 (Tips & Best Practices)
 
 - **避免循環複製**：CopyTrans 內建剪貼簿保護，當您在 CopyTrans 內點擊「複製翻譯結果」時，不會再次觸發自我翻譯。

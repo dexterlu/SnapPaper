@@ -8,6 +8,10 @@ All notable changes to SnapPaper will be documented in this file.
 
 - **macOS release build segfaulted on launch**: the release workflow packaged the `.app` bundle with plain `zip`, which dereferences symlinks (e.g. the Python framework's `Versions/Current` symlink) and corrupts the bundle. Packaging now uses `ditto`, Apple's own archiving tool, which preserves them.
 
+### Known Issues
+
+- **macOS: "SnapPaper is damaged and can't be opened"**: the app is only ad-hoc signed (no Apple Developer ID, not notarized), so macOS's quarantine flag on browser-downloaded files causes Gatekeeper to reject it. After unzipping, run `xattr -cr SnapPaper.app` in Terminal before launching. See the README for details.
+
 ## [1.0.0] - 2026-08-04
 
 First public release.
