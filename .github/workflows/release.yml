@@ -24,9 +24,13 @@ jobs:
               powershell -Command "Compress-Archive -Path SnapPaper -DestinationPath ../SnapPaper-${{ github.ref_name }}-windows.zip"
           - os: macos-latest
             asset: macos
+            # Plain `zip` dereferences symlinks inside the .app bundle
+            # (e.g. the Python framework's Versions/Current symlink),
+            # corrupting the bundle and causing a segfault on launch.
+            # `ditto` is Apple's own archiving tool and preserves them.
             archive_cmd: |
               cd dist
-              zip -r "../SnapPaper-${{ github.ref_name }}-macos.zip" SnapPaper.app
+              ditto -c -k --sequesterRsrc --keepParent SnapPaper.app "../SnapPaper-${{ github.ref_name }}-macos.zip"
           - os: ubuntu-22.04
             asset: linux
             archive_cmd: |
