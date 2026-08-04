@@ -78,11 +78,6 @@ class MainWindow(QMainWindow):
         self.cb_auto_translate.setChecked(self.settings_mgr.get("auto_translate_on_copy", True))
         self.cb_auto_translate.toggled.connect(self._on_auto_translate_toggled)
 
-        self.cb_optimize_breaks = QCheckBox("PDF Line-Break Optimizer / 段落斷行優化")
-        self.cb_optimize_breaks.setToolTip("Fix split words and unwanted line breaks from PDF papers")
-        self.cb_optimize_breaks.setChecked(self.settings_mgr.get("optimize_line_breaks", True))
-        self.cb_optimize_breaks.toggled.connect(self._on_optimize_toggled)
-
         self.cb_always_top = QCheckBox("Pin Top / 視窗置頂")
         self.cb_always_top.setChecked(self.settings_mgr.get("always_on_top", True))
         self.cb_always_top.toggled.connect(self._on_always_top_toggled)
@@ -95,7 +90,6 @@ class MainWindow(QMainWindow):
 
         top_bar_layout.addWidget(self.status_badge)
         top_bar_layout.addWidget(self.cb_auto_translate)
-        top_bar_layout.addWidget(self.cb_optimize_breaks)
         top_bar_layout.addWidget(self.cb_always_top)
         top_bar_layout.addStretch()
         top_bar_layout.addWidget(self.mini_mode_btn)
@@ -254,7 +248,7 @@ class MainWindow(QMainWindow):
             return
 
         # Optimize line breaks if enabled
-        should_optimize = self.cb_optimize_breaks.isChecked()
+        should_optimize = self.settings_mgr.get("optimize_line_breaks", True)
         cleaned_text = TextOptimizer.optimize(text, enable_line_break_optimization=should_optimize)
 
         self.orig_text_edit.setPlainText(cleaned_text)
@@ -346,9 +340,6 @@ class MainWindow(QMainWindow):
         self.settings_mgr.set("auto_translate_on_copy", checked)
         self.status_badge.setText("⚡ Listening" if checked else "⏸️ Paused")
         self._refresh_status_badge()
-
-    def _on_optimize_toggled(self, checked: bool):
-        self.settings_mgr.set("optimize_line_breaks", checked)
 
     def _on_always_top_toggled(self, checked: bool):
         self.settings_mgr.set("always_on_top", checked)
