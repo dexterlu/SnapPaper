@@ -4,6 +4,8 @@ import json
 import logging
 from typing import Dict, Any, Optional
 
+from core.http import urlopen
+
 logger = logging.getLogger("SnapPaper.Dictionary")
 
 class FreeDictionary:
@@ -27,7 +29,7 @@ class FreeDictionary:
         url = f"https://api.dictionaryapi.dev/api/v2/entries/en/{urllib.parse.quote(word_clean)}"
         try:
             req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
-            with urllib.request.urlopen(req, timeout=6) as response:
+            with urlopen(req, timeout=6) as response:
                 data = json.loads(response.read().decode('utf-8'))
                 if not data or not isinstance(data, list):
                     return None

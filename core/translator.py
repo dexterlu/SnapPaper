@@ -5,6 +5,8 @@ import re
 import logging
 from typing import Tuple, Optional
 
+from core.http import urlopen
+
 logger = logging.getLogger("SnapPaper.Translator")
 
 class TranslationEngine:
@@ -93,7 +95,7 @@ class MultiEngineTranslator:
             f"&dt=t&q={urllib.parse.quote(text)}"
         )
         req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
-        with urllib.request.urlopen(req, timeout=8) as response:
+        with urlopen(req, timeout=8) as response:
             res_str = response.read().decode('utf-8')
             data = json.loads(res_str)
             # Combine chunked sentence translations
@@ -108,7 +110,7 @@ class MultiEngineTranslator:
         langpair = f"{src_code}|{tgt}"
         url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(text)}&langpair={urllib.parse.quote(langpair)}"
         req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
-        with urllib.request.urlopen(req, timeout=8) as response:
+        with urlopen(req, timeout=8) as response:
             res_str = response.read().decode('utf-8')
             data = json.loads(res_str)
             if data and "responseData" in data and "translatedText" in data["responseData"]:
