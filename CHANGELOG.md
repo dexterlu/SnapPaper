@@ -2,6 +2,12 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.0.2] - 2026-08-04
+
+### Fixed
+
+- **Translation and dictionary lookups failed on the packaged app with `CERTIFICATE_VERIFY_FAILED`**: the frozen build's `urllib` couldn't locate a local issuer certificate outside a full CPython install. Requests now pin the SSL context to `certifi`'s bundled CA file instead of relying on the platform default.
+
 ## [1.0.1] - 2026-08-04
 
 ### Fixed
