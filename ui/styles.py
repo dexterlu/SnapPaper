@@ -8,43 +8,44 @@ class QSSStyles:
     so any structural change only needs to be made in one place.
     """
 
-    # Catppuccin Mocha (dark) / Latte (light) — same role names on both sides
-    # so inline-styled widgets (float window, dict card, etc.) can pull the
-    # exact same colors used by the QSS template via get_palette().
+    # One Dark (dark) / One Light (light) — Atom's classic palette, same role
+    # names on both sides so inline-styled widgets (float window, dict card,
+    # etc.) can pull the exact same colors used by the QSS template via
+    # get_palette().
     PALETTES = {
         "dark": {
-            "base": "#1E1E2E",
-            "mantle": "#181825",
-            "crust": "#11111B",
-            "surface0": "#313244",
-            "surface1": "#45475A",
-            "surface2": "#585B70",
-            "text": "#CDD6F4",
-            "subtext1": "#BAC2DE",
-            "subtext0": "#A6ADC8",
-            "overlay": "#6C7086",
-            "blue": "#89B4FA",
-            "lavender": "#B4BEFE",
-            "rosewater": "#F5E0DC",
-            "red": "#F38BA8",
-            "green": "#A6E3A1",
+            "base": "#282C34",
+            "mantle": "#21252B",
+            "crust": "#1B1D23",
+            "surface0": "#2C313C",
+            "surface1": "#3A3F4B",
+            "surface2": "#4B5263",
+            "text": "#ABB2BF",
+            "subtext1": "#9DA5B4",
+            "subtext0": "#828997",
+            "overlay": "#5C6370",
+            "blue": "#61AFEF",
+            "lavender": "#C678DD",
+            "rosewater": "#E5C07B",
+            "red": "#E06C75",
+            "green": "#98C379",
         },
         "light": {
-            "base": "#EFF1F5",
-            "mantle": "#E6E9EF",
-            "crust": "#DCE0E8",
-            "surface0": "#CCD0DA",
-            "surface1": "#BCC0CC",
-            "surface2": "#ACB0BE",
-            "text": "#4C4F69",
-            "subtext1": "#5C5F77",
-            "subtext0": "#6C6F85",
-            "overlay": "#8C8FA1",
-            "blue": "#1E66F5",
-            "lavender": "#7287FD",
-            "rosewater": "#DC8A78",
-            "red": "#D20F39",
-            "green": "#40A02B",
+            "base": "#FAFAFA",
+            "mantle": "#F0F0F1",
+            "crust": "#E5E5E6",
+            "surface0": "#E5E5E6",
+            "surface1": "#D3D3D3",
+            "surface2": "#C2C2C3",
+            "text": "#383A42",
+            "subtext1": "#696C77",
+            "subtext0": "#A0A1A7",
+            "overlay": "#A0A1A7",
+            "blue": "#4078F2",
+            "lavender": "#A626A4",
+            "rosewater": "#C18401",
+            "red": "#E45649",
+            "green": "#50A14F",
         },
     }
 
