@@ -8,44 +8,43 @@ class QSSStyles:
     so any structural change only needs to be made in one place.
     """
 
-    # One Dark (dark) / One Light (light) — Atom's classic palette, same role
-    # names on both sides so inline-styled widgets (float window, dict card,
-    # etc.) can pull the exact same colors used by the QSS template via
-    # get_palette().
+    # Warm paper (light) / warm charcoal (dark) — same role names on both
+    # sides so inline-styled widgets (float window, dict card, etc.) can
+    # pull the exact same colors used by the QSS template via get_palette().
     PALETTES = {
         "dark": {
-            "base": "#282C34",
-            "mantle": "#21252B",
-            "crust": "#1B1D23",
-            "surface0": "#2C313C",
-            "surface1": "#3A3F4B",
-            "surface2": "#4B5263",
-            "text": "#ABB2BF",
-            "subtext1": "#9DA5B4",
-            "subtext0": "#828997",
-            "overlay": "#5C6370",
-            "blue": "#61AFEF",
-            "lavender": "#C678DD",
-            "rosewater": "#E5C07B",
-            "red": "#E06C75",
-            "green": "#98C379",
+            "base": "#241F1B",
+            "mantle": "#2B2621",
+            "crust": "#1F1B18",
+            "surface0": "#382F28",
+            "surface1": "#453B32",
+            "surface2": "#574C44",
+            "text": "#E8DFD3",
+            "subtext1": "#C4B8A8",
+            "subtext0": "#96897A",
+            "overlay": "#6B5F55",
+            "blue": "#E0A458",
+            "lavender": "#D99AA0",
+            "rosewater": "#C4A576",
+            "red": "#E08277",
+            "green": "#A3BB8E",
         },
         "light": {
-            "base": "#FAFAFA",
-            "mantle": "#F0F0F1",
-            "crust": "#E5E5E6",
-            "surface0": "#E5E5E6",
-            "surface1": "#D3D3D3",
-            "surface2": "#C2C2C3",
-            "text": "#383A42",
-            "subtext1": "#696C77",
-            "subtext0": "#A0A1A7",
-            "overlay": "#A0A1A7",
-            "blue": "#4078F2",
-            "lavender": "#A626A4",
-            "rosewater": "#C18401",
-            "red": "#E45649",
-            "green": "#50A14F",
+            "base": "#FBF6EE",
+            "mantle": "#F4EADA",
+            "crust": "#FFFFFF",
+            "surface0": "#EBDCC2",
+            "surface1": "#E0D0B2",
+            "surface2": "#D9C5A2",
+            "text": "#3A2E22",
+            "subtext1": "#7A6A55",
+            "subtext0": "#A88F6E",
+            "overlay": "#B5A489",
+            "blue": "#C1793A",
+            "lavender": "#B97C86",
+            "rosewater": "#B5946A",
+            "red": "#C1554B",
+            "green": "#7C9473",
         },
     }
 
@@ -86,18 +85,24 @@ class QSSStyles:
         font-size: 13px;
     }
 
-    QLabel#pane_title {
-        font-weight: bold;
-        font-size: 14px;
-        color: $blue;
+    QLabel#pane_title_zh {
+        font-weight: 600;
+        font-size: 13.5px;
+        color: $text;
+    }
+
+    QLabel#pane_title_en {
+        font-size: 11px;
+        color: $subtext0;
     }
 
     QLabel#badge {
-        background-color: $surface0;
+        background-color: transparent;
         color: $rosewater;
+        border: 1px solid $surface0;
         border-radius: 6px;
         padding: 2px 8px;
-        font-size: 11px;
+        font-size: 10.5px;
     }
 
     /* Text Editors */
@@ -106,9 +111,9 @@ class QSSStyles:
         color: $text;
         border: 1px solid $surface0;
         border-radius: 8px;
-        padding: 8px;
-        font-size: 14px;
-        line-height: 1.5;
+        padding: 12px;
+        font-size: 14.5px;
+        line-height: 1.7;
         selection-background-color: $surface1;
         selection-color: $blue;
     }
@@ -119,8 +124,8 @@ class QSSStyles:
 
     /* Buttons */
     QPushButton {
-        background-color: $surface0;
-        color: $text;
+        background-color: transparent;
+        color: $subtext1;
         border: 1px solid $surface1;
         border-radius: 8px;
         padding: 6px 14px;
@@ -129,9 +134,9 @@ class QSSStyles:
     }
 
     QPushButton:hover {
-        background-color: $surface1;
+        background-color: $surface0;
         border-color: $surface2;
-        color: $rosewater;
+        color: $text;
     }
 
     QPushButton:pressed {

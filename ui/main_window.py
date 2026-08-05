@@ -70,22 +70,22 @@ class MainWindow(QMainWindow):
         top_bar_layout = QHBoxLayout(top_bar)
         top_bar_layout.setContentsMargins(8, 4, 8, 4)
 
-        self.status_badge = QLabel("⚡ Listening")
+        self.status_badge = QLabel("監聽中")
         self.status_badge.setObjectName("badge")
 
-        self.cb_auto_translate = QCheckBox("Copy-to-Translate / 複製即翻")
-        self.cb_auto_translate.setToolTip("Automatically translate text when copied to clipboard")
+        self.cb_auto_translate = QCheckBox("自動翻譯")
+        self.cb_auto_translate.setToolTip("複製文字時自動翻譯")
         self.cb_auto_translate.setChecked(self.settings_mgr.get("auto_translate_on_copy", True))
         self.cb_auto_translate.toggled.connect(self._on_auto_translate_toggled)
 
-        self.cb_always_top = QCheckBox("Pin Top / 視窗置頂")
+        self.cb_always_top = QCheckBox("視窗置頂")
         self.cb_always_top.setChecked(self.settings_mgr.get("always_on_top", True))
         self.cb_always_top.toggled.connect(self._on_always_top_toggled)
 
-        self.mini_mode_btn = QPushButton("🔍 Floating Mode / 懸浮窗")
+        self.mini_mode_btn = QPushButton("懸浮視窗")
         self.mini_mode_btn.clicked.connect(self.switch_to_floating_mode)
 
-        self.settings_btn = QPushButton("⚙️ Settings")
+        self.settings_btn = QPushButton("設定")
         self.settings_btn.clicked.connect(self.open_settings_dialog)
 
         top_bar_layout.addWidget(self.status_badge)
@@ -109,20 +109,24 @@ class MainWindow(QMainWindow):
         orig_layout.setContentsMargins(8, 8, 8, 8)
 
         orig_header = QHBoxLayout()
-        orig_title = QLabel("Original Text / 複製原文")
-        orig_title.setObjectName("pane_title")
+        orig_header.setSpacing(6)
+        orig_title_zh = QLabel("原文")
+        orig_title_zh.setObjectName("pane_title_zh")
+        orig_title_en = QLabel("Original")
+        orig_title_en.setObjectName("pane_title_en")
 
-        self.char_count_lbl = QLabel("0 chars")
+        self.char_count_lbl = QLabel("0 字")
         self.char_count_lbl.setStyleSheet("color: #6C7086; font-size: 11px;")
 
-        self.manual_translate_btn = QPushButton("🚀 Translate / 翻譯")
+        self.manual_translate_btn = QPushButton("翻譯")
         self.manual_translate_btn.setObjectName("accent_btn")
         self.manual_translate_btn.clicked.connect(self.translate_current_text)
 
-        self.clear_btn = QPushButton("🧹 Clear")
+        self.clear_btn = QPushButton("清空")
         self.clear_btn.clicked.connect(self.clear_text)
 
-        orig_header.addWidget(orig_title)
+        orig_header.addWidget(orig_title_zh)
+        orig_header.addWidget(orig_title_en)
         orig_header.addWidget(self.char_count_lbl)
         orig_header.addStretch()
         orig_header.addWidget(self.clear_btn)
@@ -131,7 +135,7 @@ class MainWindow(QMainWindow):
         orig_layout.addLayout(orig_header)
 
         self.orig_text_edit = QTextEdit()
-        self.orig_text_edit.setPlaceholderText("Copy any text (PDF paper, web page, document) to auto-translate...")
+        self.orig_text_edit.setPlaceholderText("複製文字（PDF、網頁、文件…）就會自動翻譯")
         self.orig_text_edit.textChanged.connect(self._on_orig_text_changed)
         orig_layout.addWidget(self.orig_text_edit)
 
@@ -147,16 +151,20 @@ class MainWindow(QMainWindow):
         trans_layout.setContentsMargins(8, 8, 8, 8)
 
         trans_header = QHBoxLayout()
-        trans_title = QLabel("Translation Output / 翻譯結果")
-        trans_title.setObjectName("pane_title")
+        trans_header.setSpacing(6)
+        trans_title_zh = QLabel("翻譯")
+        trans_title_zh.setObjectName("pane_title_zh")
+        trans_title_en = QLabel("Result")
+        trans_title_en.setObjectName("pane_title_en")
 
-        self.engine_lbl = QLabel("Engine: Google Free")
+        self.engine_lbl = QLabel("Google 翻譯")
         self.engine_lbl.setObjectName("badge")
 
-        self.copy_trans_btn = QPushButton("📋 Copy Result / 複製結果")
+        self.copy_trans_btn = QPushButton("複製翻譯")
         self.copy_trans_btn.clicked.connect(self._copy_translation)
 
-        trans_header.addWidget(trans_title)
+        trans_header.addWidget(trans_title_zh)
+        trans_header.addWidget(trans_title_en)
         trans_header.addWidget(self.engine_lbl)
         trans_header.addStretch()
         trans_header.addWidget(self.copy_trans_btn)
@@ -165,14 +173,14 @@ class MainWindow(QMainWindow):
 
         self.trans_text_edit = QTextEdit()
         self.trans_text_edit.setReadOnly(True)
-        self.trans_text_edit.setPlaceholderText("Translation result will be displayed here immediately...")
+        self.trans_text_edit.setPlaceholderText("翻譯結果馬上就會出現在這裡")
         trans_layout.addWidget(self.trans_text_edit)
 
-        self.tabs.addTab(trans_card, "🌐 Translation Result / 翻譯結果")
+        self.tabs.addTab(trans_card, "翻譯")
 
         # Tab 2: Dictionary Lookup
         self.dict_widget = DictCardWidget()
-        self.tabs.addTab(self.dict_widget, "📖 Dictionary & Phonetics / 英漢字典")
+        self.tabs.addTab(self.dict_widget, "字典")
 
         # Tab 3: History Log
         history_widget = QWidget()
@@ -183,7 +191,7 @@ class MainWindow(QMainWindow):
         self.history_list.itemDoubleClicked.connect(self._on_history_double_clicked)
         hist_layout.addWidget(self.history_list)
 
-        self.tabs.addTab(history_widget, "📜 History / 歷史紀錄")
+        self.tabs.addTab(history_widget, "紀錄")
 
         splitter.addWidget(self.tabs)
         splitter.setSizes([260, 340])
@@ -195,7 +203,7 @@ class MainWindow(QMainWindow):
         # ----------------------------------------------------
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
-        self.status_bar.showMessage("Ready. Copy text anywhere to auto-translate!")
+        self.status_bar.showMessage("準備好了，複製文字就會自動翻譯 🙂")
 
         # Global Hotkey Shortcuts inside app
         QShortcut(QKeySequence("Ctrl+Return"), self, self.translate_current_text)
@@ -265,7 +273,7 @@ class MainWindow(QMainWindow):
         if not text.strip():
             return
 
-        self.status_bar.showMessage("Translating...")
+        self.status_bar.showMessage("翻譯中…")
         self._pending_translation_text = text
         engine = self.settings_mgr.get("translation_engine", "google_free")
         src_lang = self.settings_mgr.get("source_language", "auto")
@@ -290,9 +298,14 @@ class MainWindow(QMainWindow):
     def _on_translation_finished(self, orig: str, trans: str, src: str, engine: str):
         if orig != self._pending_translation_text:
             return
+        engine_labels = {
+            TranslationEngine.GOOGLE_FREE: "Google 翻譯",
+            TranslationEngine.MYMEMORY: "MyMemory",
+            TranslationEngine.BING_FREE: "Bing 翻譯",
+        }
         self.trans_text_edit.setPlainText(trans)
-        self.engine_lbl.setText(f"Engine: {engine}")
-        self.status_bar.showMessage(f"Translated successfully via {engine} ({src} -> target)", 5000)
+        self.engine_lbl.setText(engine_labels.get(engine, engine))
+        self.status_bar.showMessage(f"翻譯完成（{engine_labels.get(engine, engine)}）", 5000)
 
         # Update float window if visible
         if self.float_window.isVisible():
@@ -321,24 +334,24 @@ class MainWindow(QMainWindow):
     def clear_text(self):
         self.orig_text_edit.clear()
         self.trans_text_edit.clear()
-        self.status_bar.showMessage("Cleared.")
+        self.status_bar.showMessage("已清空")
 
     def _copy_translation(self):
         text = self.trans_text_edit.toPlainText()
         if text:
             self._copy_to_clipboard(text)
-            self.status_bar.showMessage("Translation copied to clipboard!", 3000)
+            self.status_bar.showMessage("已複製翻譯結果！", 3000)
 
     def _copy_to_clipboard(self, text: str):
         self.clipboard_listener.copy_internal_text(text)
 
     def _on_orig_text_changed(self):
         count = len(self.orig_text_edit.toPlainText())
-        self.char_count_lbl.setText(f"{count} chars")
+        self.char_count_lbl.setText(f"{count} 字")
 
     def _on_auto_translate_toggled(self, checked: bool):
         self.settings_mgr.set("auto_translate_on_copy", checked)
-        self.status_badge.setText("⚡ Listening" if checked else "⏸️ Paused")
+        self.status_badge.setText("監聽中" if checked else "已暫停")
         self._refresh_status_badge()
 
     def _on_always_top_toggled(self, checked: bool):
@@ -362,7 +375,7 @@ class MainWindow(QMainWindow):
         dialog = SettingsDialog(self.settings_mgr, self)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self.apply_settings()
-            self.status_bar.showMessage("Settings saved.", 3000)
+            self.status_bar.showMessage("設定已儲存", 3000)
 
     def _on_history_double_clicked(self, item: QListWidgetItem):
         row = self.history_list.row(item)
