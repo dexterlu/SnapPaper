@@ -2,6 +2,12 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.0.3] - 2026-08-05
+
+### Changed
+
+- **Warmer visual design**: swapped the One Dark/One Light palette for a warmer paper/charcoal look, quieted down pane titles and secondary buttons so the original/translation text carries more visual weight, and rewrote UI copy to be Chinese-first and conversational instead of slash-joined bilingual labels (e.g. "Copy-to-Translate / 複製即翻" → "自動翻譯"). No layout or feature changes.
+
 ## [1.0.2] - 2026-08-04
 
 ### Fixed
