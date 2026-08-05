@@ -1,7 +1,9 @@
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QFrame
 )
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QLocale, QUrl, pyqtSignal
+from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PyQt6.QtTextToSpeech import QTextToSpeech
 from typing import Dict, Any, Optional
 from ui.styles import QSSStyles
 
@@ -18,6 +20,15 @@ class DictCardWidget(QFrame):
         self._theme = "dark"
         self._last_data = None
         self._last_word = ""
+        self._audio_url = ""
+        self._audio_output = QAudioOutput()
+        self._player = QMediaPlayer()
+        self._player.setAudioOutput(self._audio_output)
+        # Falls back to synthesized speech when the dictionary API has no
+        # recording for a word (common for less-common words) - always
+        # English, regardless of the app's own display language.
+        self._tts = QTextToSpeech()
+        self._tts.setLocale(QLocale(QLocale.Language.English, QLocale.Country.UnitedStates))
         self.init_ui()
 
     def init_ui(self):
@@ -101,6 +112,7 @@ class DictCardWidget(QFrame):
         if not data:
             self.word_label.setText(word if word else "字典")
             self.phonetic_label.setText("")
+            self._audio_url = ""
             self.tts_btn.hide()
             lbl = QLabel(f"找不到「{word}」的字典解釋" if word else "複製單一英文單字查看解釋")
             lbl.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
@@ -115,6 +127,7 @@ class DictCardWidget(QFrame):
         else:
             self.phonetic_label.hide()
 
+        self._audio_url = data.get('audio_url', '')
         self.tts_btn.show()
 
         meanings = data.get('meanings', [])
@@ -143,5 +156,9 @@ class DictCardWidget(QFrame):
 
     def _on_tts_clicked(self):
         word = self.word_label.text()
-        if word:
-            self.speak_requested.emit(word)
+        if self._audio_url:
+            self._player.setSource(QUrl(self._audio_url))
+            self._player.play()
+        elif word:
+            self._tts.say(word)
+        self.speak_requested.emit(word)
