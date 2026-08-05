@@ -183,15 +183,27 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.dict_widget, "字典")
 
         # Tab 3: History Log
-        history_widget = QWidget()
-        hist_layout = QVBoxLayout(history_widget)
+        history_card = QFrame()
+        history_card.setObjectName("pane_card")
+        hist_layout = QVBoxLayout(history_card)
         hist_layout.setContentsMargins(8, 8, 8, 8)
+
+        hist_header = QHBoxLayout()
+        hist_header.setSpacing(6)
+        hist_title_zh = QLabel("紀錄")
+        hist_title_zh.setObjectName("pane_title_zh")
+        hist_title_en = QLabel("History")
+        hist_title_en.setObjectName("pane_title_en")
+        hist_header.addWidget(hist_title_zh)
+        hist_header.addWidget(hist_title_en)
+        hist_header.addStretch()
+        hist_layout.addLayout(hist_header)
 
         self.history_list = QListWidget()
         self.history_list.itemDoubleClicked.connect(self._on_history_double_clicked)
         hist_layout.addWidget(self.history_list)
 
-        self.tabs.addTab(history_widget, "紀錄")
+        self.tabs.addTab(history_card, "紀錄")
 
         splitter.addWidget(self.tabs)
         splitter.setSizes([260, 340])

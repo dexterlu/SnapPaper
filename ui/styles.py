@@ -208,6 +208,31 @@ class QSSStyles:
         border-radius: 6px;
     }
 
+    /* History List */
+    QListWidget {
+        background-color: $crust;
+        color: $text;
+        border: 1px solid $surface0;
+        border-radius: 8px;
+        padding: 4px;
+        font-size: 13px;
+        outline: none;
+    }
+
+    QListWidget::item {
+        padding: 8px 6px;
+        border-radius: 6px;
+    }
+
+    QListWidget::item:hover {
+        background-color: $surface0;
+    }
+
+    QListWidget::item:selected {
+        background-color: $surface1;
+        color: $blue;
+    }
+
     /* Scrollbars */
     QScrollBar:vertical {
         background: $mantle;

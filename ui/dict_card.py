@@ -25,16 +25,28 @@ class DictCardWidget(QFrame):
         self.layout.setContentsMargins(12, 12, 12, 12)
         self.layout.setSpacing(10)
 
+        # Mini pane title, matching the Original/Translation cards
+        title_row = QHBoxLayout()
+        title_row.setSpacing(6)
+        title_zh = QLabel("字典")
+        title_zh.setObjectName("pane_title_zh")
+        title_en = QLabel("Dictionary")
+        title_en.setObjectName("pane_title_en")
+        title_row.addWidget(title_zh)
+        title_row.addWidget(title_en)
+        title_row.addStretch()
+        self.layout.addLayout(title_row)
+
         # Header Row: Word + Phonetic + Play TTS button
         self.header_layout = QHBoxLayout()
-        
-        self.word_label = QLabel("Word Lookup")
+
+        self.word_label = QLabel("字典")
         self.word_label.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {QSSStyles.get_palette(self._theme)['blue']};")
-        
+
         self.phonetic_label = QLabel("")
         self.phonetic_label.setObjectName("badge")
-        
-        self.tts_btn = QPushButton("🔊 Listen")
+
+        self.tts_btn = QPushButton("發音")
         self.tts_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.tts_btn.clicked.connect(self._on_tts_clicked)
         self.tts_btn.hide()
@@ -50,16 +62,18 @@ class DictCardWidget(QFrame):
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setStyleSheet("QScrollArea { border: none; background: transparent; }")
-        
+        self.scroll.viewport().setStyleSheet("background: transparent;")
+
         self.content_container = QWidget()
+        self.content_container.setStyleSheet("background: transparent;")
         self.content_layout = QVBoxLayout(self.content_container)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
         self.content_layout.setSpacing(8)
-        
-        self.placeholder_label = QLabel("Copy a single word to view dictionary definition & phonetics.")
+
+        self.placeholder_label = QLabel("複製單一英文單字，就會顯示字典解釋與音標")
         self.placeholder_label.setStyleSheet(f"color: {QSSStyles.get_palette(self._theme)['overlay']}; font-style: italic;")
         self.content_layout.addWidget(self.placeholder_label)
-        
+
         self.scroll.setWidget(self.content_container)
         self.layout.addWidget(self.scroll)
 
@@ -85,10 +99,10 @@ class DictCardWidget(QFrame):
                 widget.setParent(None)
 
         if not data:
-            self.word_label.setText(word if word else "Dictionary")
+            self.word_label.setText(word if word else "字典")
             self.phonetic_label.setText("")
             self.tts_btn.hide()
-            lbl = QLabel(f"No dictionary entry found for '{word}'." if word else "Copy a single word to view definition.")
+            lbl = QLabel(f"找不到「{word}」的字典解釋" if word else "複製單一英文單字查看解釋")
             lbl.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
             self.content_layout.addWidget(lbl)
             return
@@ -120,7 +134,7 @@ class DictCardWidget(QFrame):
                 self.content_layout.addWidget(def_lbl)
 
                 if ex_text:
-                    ex_lbl = QLabel(f"   Example: \"{ex_text}\"")
+                    ex_lbl = QLabel(f"　例句：「{ex_text}」")
                     ex_lbl.setWordWrap(True)
                     ex_lbl.setStyleSheet(f"color: {palette['subtext0']}; font-style: italic; font-size: 12px; margin-left: 16px;")
                     self.content_layout.addWidget(ex_lbl)
