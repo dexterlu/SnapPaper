@@ -122,3 +122,17 @@ xattr -cr /path/to/SnapPaper.app
 - **避免循環複製**：CopyTrans 內建剪貼簿保護，當您在 CopyTrans 內點擊「複製翻譯結果」時，不會再次觸發自我翻譯。
 - **懸浮窗置頂**：可以在主介面右上方勾選「Pin Top / 視窗置頂」，讓 CopyTrans 永遠浮在 PDF 閱讀器 (如 Adobe Acrobat, Sumatrapdf, Edge) 上方。
 - **快捷鍵**：在主視窗按下 `Ctrl + Enter` 可手動重新觸發翻譯。
+
+---
+
+## ❓ 常見問題 (FAQ)
+
+### 為什麼沒有「選取文字即自動複製翻譯」的功能？
+
+評估過，決定不做，原因：
+
+- 要做到「選取任意 App 的文字就自動觸發」，技術上只有兩條路：(1) 讀取 Accessibility API 的選取範圍——但在 PDF 閱讀器、Word 這類自訂文字渲染引擎的 App 上很不可靠；(2) 全域監聽滑鼠拖曳、偵測到放開就自動模擬按下 `Ctrl+C`——這條路在 Excel 等以拖曳選取儲存格範圍為主的軟體上會誤觸發。
+- 兩者都需要向作業系統要求 Accessibness/Input Monitoring 這類敏感權限，且此 App 目前僅 ad-hoc 簽章、未 notarize，權限授予可能無法在每次更新後穩定保留。
+- 連 [有道詞典](https://cidian.youdao.com/mac/)、[CopyTranslator](https://github.com/ldsxp/CopyTranslator) 這類專門做此功能、持續維護多年的工具，在 PDF 場景下都不保證可靠（有道官方甚至建議 PDF 情境改用截圖 OCR 或手動複製）。
+
+如果仍然想要類似體驗，可以搭配 [PopClip](https://www.popclip.app/)（macOS，付費）之類的通用選字工具——選取文字後點選 PopClip 的「複製」動作，SnapPaper 現有的剪貼簿監聽會自動接手翻譯。這也一樣受限於 Accessibility 機制，在 PDF/Word 上不保證完全好用。
