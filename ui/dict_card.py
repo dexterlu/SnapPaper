@@ -53,9 +53,11 @@ class DictCardWidget(QFrame):
 
         self.word_label = QLabel("字典")
         self.word_label.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {QSSStyles.get_palette(self._theme)['blue']};")
+        self.word_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
         self.phonetic_label = QLabel("")
         self.phonetic_label.setObjectName("badge")
+        self.phonetic_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
         self.tts_btn = QPushButton("發音")
         self.tts_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -69,11 +71,12 @@ class DictCardWidget(QFrame):
 
         self.layout.addLayout(self.header_layout)
 
-        # Scroll area for definition contents
+        # Scroll area for definition contents - styled to match the
+        # Translation pane's QTextEdit box (same crust/border/radius/padding)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
-        self.scroll.setStyleSheet("QScrollArea { border: none; background: transparent; }")
         self.scroll.viewport().setStyleSheet("background: transparent;")
+        self._apply_content_box_style()
 
         self.content_container = QWidget()
         self.content_container.setStyleSheet("background: transparent;")
@@ -83,10 +86,24 @@ class DictCardWidget(QFrame):
 
         self.placeholder_label = QLabel("複製單一英文單字，就會顯示字典解釋與音標")
         self.placeholder_label.setStyleSheet(f"color: {QSSStyles.get_palette(self._theme)['overlay']}; font-style: italic;")
+        self.placeholder_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.content_layout.addWidget(self.placeholder_label)
 
         self.scroll.setWidget(self.content_container)
         self.layout.addWidget(self.scroll)
+
+    def _apply_content_box_style(self):
+        """Styles the definitions scroll box exactly like the Translation
+        pane's QTextEdit: same crust background, border, radius, padding."""
+        palette = QSSStyles.get_palette(self._theme)
+        self.scroll.setStyleSheet(
+            "QScrollArea { "
+            f"background-color: {palette['crust']}; "
+            f"border: 1px solid {palette['surface0']}; "
+            "border-radius: 8px; "
+            "padding: 12px; "
+            "}"
+        )
 
     def set_theme(self, theme: str = "dark"):
         """Re-applies the given theme's palette to the widget's inline-styled labels."""
@@ -94,6 +111,7 @@ class DictCardWidget(QFrame):
         palette = QSSStyles.get_palette(theme)
         self.word_label.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {palette['blue']};")
         self.placeholder_label.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
+        self._apply_content_box_style()
         if self._last_data is not None or self._last_word:
             self.set_dict_data(self._last_data, self._last_word)
 
@@ -116,6 +134,7 @@ class DictCardWidget(QFrame):
             self.tts_btn.hide()
             lbl = QLabel(f"找不到「{word}」的字典解釋" if word else "複製單一英文單字查看解釋")
             lbl.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
+            lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             self.content_layout.addWidget(lbl)
             return
 
@@ -135,6 +154,7 @@ class DictCardWidget(QFrame):
             part = m.get('partOfSpeech', '')
             part_badge = QLabel(f"● {part}")
             part_badge.setStyleSheet(f"font-weight: bold; color: {palette['rosewater']}; font-size: 13px; margin-top: 4px;")
+            part_badge.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             self.content_layout.addWidget(part_badge)
 
             for idx, d in enumerate(m.get('definitions', []), start=1):
@@ -144,12 +164,14 @@ class DictCardWidget(QFrame):
                 def_lbl = QLabel(f"{idx}. {def_text}")
                 def_lbl.setWordWrap(True)
                 def_lbl.setStyleSheet(f"color: {palette['text']}; font-size: 13px; margin-left: 10px;")
+                def_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                 self.content_layout.addWidget(def_lbl)
 
                 if ex_text:
                     ex_lbl = QLabel(f"　例句：「{ex_text}」")
                     ex_lbl.setWordWrap(True)
                     ex_lbl.setStyleSheet(f"color: {palette['subtext0']}; font-style: italic; font-size: 12px; margin-left: 16px;")
+                    ex_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                     self.content_layout.addWidget(ex_lbl)
 
         self.content_layout.addStretch()
