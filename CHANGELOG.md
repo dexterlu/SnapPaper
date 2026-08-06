@@ -2,6 +2,21 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.0.4] - 2026-08-06
+
+### Added
+
+- **English↔Chinese meanings in the Dictionary tab**: English lookups now show a "中文意思" block (Google's free bilingual-dictionary data, grouped by part of speech) alongside the existing English definitions. Copying a single Chinese word now works too - it's translated to an English headword first, then looked up the same way, with a small caption noting the original Chinese text.
+
+### Fixed
+
+- **Dictionary pronunciation button did nothing**: the "發音" button's signal was never connected to anything, and the API's recorded pronunciation URL was discarded. It now plays that recording, falling back to synthesized speech (English) for words the API has no recording for.
+- **Dictionary tab was visually inconsistent with the Translation tab**: the definitions area had no background box (unlike the Translation output's boxed textarea), and the History tab was an unstyled, chrome-less list. Both now match the same card/box treatment, and dictionary text is mouse-selectable like the Translation output.
+
+### Docs
+
+- Documented why "select text to auto-copy" isn't implemented (see README FAQ) - the two ways to do it cross-platform either misfire in spreadsheet-style apps or need Accessibility/Input Monitoring permissions that don't sit well with an unsigned build, and even mature tools built specifically for this hit the same wall in PDFs.
+
 ## [1.0.3] - 2026-08-05
 
 ### Changed
