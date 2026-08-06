@@ -103,6 +103,37 @@ class MultiEngineTranslator:
             return translated
 
     @classmethod
+    def fetch_bilingual_dictionary(cls, word: str, target_lang: str = "zh-TW") -> list:
+        """
+        Fetches part-of-speech-grouped translations for a single English word
+        from Google's free endpoint (the same "dt=bd" data translate.google.com
+        shows as its dictionary box). Only populated when the source is
+        English - Google's free endpoint returns nothing for other sources.
+        Returns: [{"pos": "verb", "words": ["發展", "開發", ...]}, ...]
+        """
+        url = (
+            f"https://translate.googleapis.com/translate_a/single?"
+            f"client=gtx&sl=en&tl={urllib.parse.quote(target_lang)}"
+            f"&dt=bd&q={urllib.parse.quote(word)}"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
+        with urlopen(req, timeout=8) as response:
+            data = json.loads(response.read().decode('utf-8'))
+
+        bd_block = data[1] if len(data) > 1 else None
+        if not bd_block:
+            return []
+
+        groups = []
+        for entry in bd_block:
+            if not entry or len(entry) < 2:
+                continue
+            pos, words = entry[0], entry[1]
+            if pos and words:
+                groups.append({"pos": pos, "words": list(words)[:8]})
+        return groups
+
+    @classmethod
     def _translate_mymemory(cls, text: str, src: str, tgt: str) -> str:
         """Calls MyMemory Free Translation API."""
         # MyMemory expects language pair e.g. en|zh-TW

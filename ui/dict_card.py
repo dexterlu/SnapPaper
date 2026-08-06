@@ -71,6 +71,13 @@ class DictCardWidget(QFrame):
 
         self.layout.addLayout(self.header_layout)
 
+        # Shown only when the copied text was Chinese - the word above is the
+        # translated English headword, not what the user actually copied.
+        self.origin_caption_label = QLabel("")
+        self.origin_caption_label.setStyleSheet(f"color: {QSSStyles.get_palette(self._theme)['subtext0']}; font-size: 12px;")
+        self.origin_caption_label.hide()
+        self.layout.addWidget(self.origin_caption_label)
+
         # Scroll area for definition contents - styled to match the
         # Translation pane's QTextEdit box (same crust/border/radius/padding)
         self.scroll = QScrollArea()
@@ -111,6 +118,7 @@ class DictCardWidget(QFrame):
         palette = QSSStyles.get_palette(theme)
         self.word_label.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {palette['blue']};")
         self.placeholder_label.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
+        self.origin_caption_label.setStyleSheet(f"color: {palette['subtext0']}; font-size: 12px;")
         self._apply_content_box_style()
         if self._last_data is not None or self._last_word:
             self.set_dict_data(self._last_data, self._last_word)
@@ -132,6 +140,7 @@ class DictCardWidget(QFrame):
             self.phonetic_label.setText("")
             self._audio_url = ""
             self.tts_btn.hide()
+            self.origin_caption_label.hide()
             lbl = QLabel(f"找不到「{word}」的字典解釋" if word else "複製單一英文單字查看解釋")
             lbl.setStyleSheet(f"color: {palette['overlay']}; font-style: italic;")
             lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -148,6 +157,37 @@ class DictCardWidget(QFrame):
 
         self._audio_url = data.get('audio_url', '')
         self.tts_btn.show()
+
+        source_word = data.get('source_word', '')
+        if source_word:
+            self.origin_caption_label.setText(f"原文：{source_word} → 對應英文字")
+            self.origin_caption_label.show()
+        else:
+            self.origin_caption_label.hide()
+
+        zh_meanings = data.get('zh_meanings', [])
+        if zh_meanings:
+            zh_eyebrow = QLabel("中文意思")
+            zh_eyebrow.setStyleSheet(f"color: {palette['rosewater']}; font-size: 11px; font-weight: bold; letter-spacing: 1px;")
+            self.content_layout.addWidget(zh_eyebrow)
+
+            for group in zh_meanings:
+                pos = group.get('pos', '')
+                chips = '、'.join(group.get('words', []))
+                zh_row = QLabel(f'<b style="color:{palette["rosewater"]};">● {pos}</b>&nbsp;&nbsp;{chips}')
+                zh_row.setWordWrap(True)
+                zh_row.setStyleSheet(f"color: {palette['text']}; font-size: 13.5px;")
+                zh_row.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+                self.content_layout.addWidget(zh_row)
+
+            divider = QFrame()
+            divider.setFrameShape(QFrame.Shape.HLine)
+            divider.setStyleSheet(f"background-color: {palette['surface0']}; max-height: 1px; border: none; margin: 4px 0;")
+            self.content_layout.addWidget(divider)
+
+            en_eyebrow = QLabel("釋義")
+            en_eyebrow.setStyleSheet(f"color: {palette['rosewater']}; font-size: 11px; font-weight: bold; letter-spacing: 1px;")
+            self.content_layout.addWidget(en_eyebrow)
 
         meanings = data.get('meanings', [])
         for m in meanings:
