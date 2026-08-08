@@ -50,7 +50,7 @@ class MainWindow(QMainWindow):
         self.apply_settings()
 
     def init_ui(self):
-        self.setWindowTitle("SnapPaper - 複製即翻 (論文閱讀與段落翻譯神器)")
+        self.setWindowTitle("SnapPaper - 複製即翻")
         self.setWindowIcon(load_app_icon())
         self.resize(850, 600)
         self.setMinimumSize(600, 450)
