@@ -2,6 +2,18 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.1.0] - 2026-08-08
+
+### Added
+
+- **Japanese/Korean → Chinese auto-translation**: copying Japanese or Korean text now auto-translates to Chinese. Detected by checking for Hiragana/Katakana and Hangul characters before the existing Chinese/English ratio check, since kanji-heavy Japanese text was otherwise being miscounted as Chinese. One-way only (no Chinese → Japanese/Korean), matching the app's read-foreign-papers use case; the existing English↔Chinese bidirectional behavior is unchanged. The same detection logic was ported to the web preview.
+- **Illustrated HTML user manual** (`docs/user-manual.html`): a self-contained walkthrough of the copy-to-translate pipeline, every feature, and settings, linked from the README.
+
+### Changed
+
+- Toned down overly grandiose "神器" wording in the desktop window title and the web preview's title/subtitle.
+- Refreshed `assets/logo.png` and `assets/logo.ico` with proper alpha-channel transparency (previously an opaque background square).
+
 ## [1.0.4] - 2026-08-06
 
 ### Added
