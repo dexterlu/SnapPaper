@@ -33,6 +33,18 @@ class MultiEngineTranslator:
         Returns: (src_lang, target_lang) e.g., ('en', 'zh-TW') or ('zh-CN', 'en')
         """
         cleaned = text.strip()
+
+        # Japanese/Korean have their own Unicode blocks (Hiragana/Katakana,
+        # Hangul) that don't overlap with Chinese hanzi, so check these first -
+        # otherwise kanji inside Japanese text would be miscounted as Chinese
+        # by the CJK ratio check below. Only translate into Chinese (no
+        # reverse direction) since this app's use case is reading foreign
+        # papers, not writing them.
+        if re.search(r'[\u3040-\u30ff]', cleaned):
+            return 'ja', 'zh-TW'
+        if re.search(r'[\uac00-\ud7a3]', cleaned):
+            return 'ko', 'zh-TW'
+
         cjk_count = len(re.findall(r'[\u4e00-\u9fff]', cleaned))
         latin_word_count = len(re.findall(r'[A-Za-z]+', cleaned))
         total_units = cjk_count + latin_word_count

@@ -77,9 +77,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             let translated = '';
-            // Auto detect language
+            // Auto detect language. Japanese/Korean are checked first since
+            // their own Unicode blocks (Hiragana/Katakana, Hangul) don't
+            // overlap with Chinese hanzi - otherwise kanji inside Japanese
+            // text would be miscounted as Chinese by the CJK check below.
+            // Only translate into Chinese for these two (no reverse
+            // direction), matching the desktop app's detect_language().
+            const hasKana = /[\u3040-\u30ff]/.test(text);
+            const hasHangul = /[\uac00-\ud7a3]/.test(text);
             const hasCJK = /[\u4e00-\u9fff]/.test(text);
-            const targetLang = hasCJK ? 'en' : 'zh-TW';
+            const targetLang = (hasKana || hasHangul) ? 'zh-TW' : (hasCJK ? 'en' : 'zh-TW');
 
             if (engine === 'google_free') {
                 const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
