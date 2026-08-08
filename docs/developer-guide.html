@@ -225,6 +225,12 @@
     max-width: 62ch;
   }
 
+  .table-wrap { overflow-x: auto; margin: 1em 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--surface0); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--mantle); color: var(--subtext0); font-weight: 600; white-space: nowrap; }
+  td { background: var(--crust); }
+
   .feature-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -346,6 +352,7 @@
     <a class="toc-sub" href="#dictionary">字典與發音</a>
     <a class="toc-sub" href="#floating">懸浮視窗</a>
     <a class="toc-sub" href="#tray">系統托盤</a>
+    <a href="#design-decisions">設計決策與已知風險</a>
     <a href="#settings">個人化設定</a>
     <a href="#tips">實用技巧</a>
     <a href="#faq">常見問題</a>
@@ -513,6 +520,47 @@ python3 app.py</code></pre>
 
       <h3 id="tray" class="feature-title">系統托盤常駐</h3>
       <p>SnapPaper 會常駐在系統托盤，雙擊圖示叫出主視窗；托盤選單可以直接暫停／啟用自動翻譯監聽、切換懸浮視窗，或結束程式，不需要先開啟主視窗才能操作。</p>
+    </section>
+
+    <section id="design-decisions">
+      <h2>設計決策與已知風險</h2>
+      <p class="section-lede">開發過程中踩過的坑、跟為什麼這樣取捨，記下來省得之後重踩一次。</p>
+
+      <h3>技術選型</h3>
+      <ul>
+        <li><strong>PyQt6</strong>：跨平台原生渲染（Win11／macOS／Linux），記憶體佔用低，且原生支援視窗透明度與系統托盤——懸浮視窗模式需要這兩者。</li>
+        <li><strong>urllib + threading，沒有用 asyncio</strong>：翻譯／字典請求量小、頻率低，不需要 async 的複雜度；背景執行緒配合 <span class="mono">pyqtSignal</span> 把結果送回主執行緒更新 UI 就夠用。</li>
+        <li><strong>PyInstaller</strong>：一鍵封裝成不需安裝 Python 環境的獨立執行檔（<span class="mono">.exe</span> / <span class="mono">.app</span> / ELF）。</li>
+      </ul>
+
+      <h3>已知風險與修法</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>問題</th><th>修法</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>macOS 上 App 不在前景時，剪貼簿監聽完全停滯</td>
+              <td>根因是 Qt 的 <span class="mono">QClipboard.dataChanged</span> 訊號在背景時會停止運作，並非 App Nap（曾用 <span class="mono">NSProcessInfo</span> 背景活動宣告排除過這個假設，但沒用）。改用一般 <span class="mono">QTimer</span> 每 300ms 主動輪詢剪貼簿內容，不依賴該訊號。</td>
+            </tr>
+            <tr>
+              <td>連續快速複製時，較慢的翻譯回應蓋掉較新的畫面</td>
+              <td>加入 <span class="mono">_pending_translation_text</span> 守衛，跟目前顯示的原文比對，過期回應直接捨棄、不覆蓋畫面。</td>
+            </tr>
+            <tr>
+              <td>複製翻譯結果寫回剪貼簿，觸發自我翻譯無窮迴圈</td>
+              <td><span class="mono">ignore_next</span> 旗標原本在 debounce 逾時才消費，曾讓內部寫入後 200ms 內使用者的真實複製被誤吞；改成訊號一到就立刻消費。</td>
+            </tr>
+            <tr>
+              <td>macOS 懸浮窗只要 SnapPaper 失去焦點就被隱藏</td>
+              <td><span class="mono">Qt.WindowType.Tool</span> 在 macOS 上對應一個 <span class="mono">hidesOnDeactivate</span> 的 NSPanel；非 Windows 平台改用 <span class="mono">Qt.WindowType.Window</span>，維持恆常置頂不受焦點影響。</td>
+            </tr>
+            <tr>
+              <td>免費翻譯引擎有速率限制、偶爾品質落差</td>
+              <td>Google 免費端點失敗才轉 MyMemory，失敗轉移對使用者透明、不特別提示；目前尚未加上引擎狀態提示 UI，等真的需要再評估。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="settings">

@@ -57,8 +57,7 @@ cptrans/
 │   └── styles.py               # Modern Dark QSS 視覺主題
 ├── docs/                       # 專案文件資料夾
 │   ├── user-guide.html         # 終端使用者手冊
-│   ├── developer-guide.html    # 開發者指南（核心流程／模組說明）
-│   └── development_plan.html   # HTML 規格與開發計畫書
+│   └── developer-guide.html    # 開發者指南（核心流程／模組說明／設計決策）
 └── web_app/                    # 網頁版應用程式 (HTML/CSS/JS)
     ├── index.html
     ├── style.css
