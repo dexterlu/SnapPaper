@@ -19,6 +19,7 @@ class SettingsManager:
         "font_size": 13,
         "max_history_count": 50,
         "auto_dictionary_lookup": True,
+        "orig_pane_ratio": 0.4,
     }
 
     def __init__(self, config_dir: Path = None):

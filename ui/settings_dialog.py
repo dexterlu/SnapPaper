@@ -97,6 +97,20 @@ class SettingsDialog(QDialog):
 
         app_layout.addRow("Window Opacity / 透明度:", op_box)
 
+        self.combo_pane_ratio = QComboBox()
+        self.combo_pane_ratio.addItem("原文較大 (3:7)", 0.3)
+        self.combo_pane_ratio.addItem("預設 (4:6)", 0.4)
+        self.combo_pane_ratio.addItem("各半 (5:5)", 0.5)
+
+        current_ratio = self.settings_mgr.get("orig_pane_ratio", 0.4)
+        closest_index = min(
+            range(self.combo_pane_ratio.count()),
+            key=lambda i: abs(self.combo_pane_ratio.itemData(i) - current_ratio),
+        )
+        self.combo_pane_ratio.setCurrentIndex(closest_index)
+
+        app_layout.addRow("原文／翻譯區比例:", self.combo_pane_ratio)
+
         layout.addWidget(gen_group)
         layout.addWidget(engine_group)
         layout.addWidget(app_group)
@@ -126,4 +140,5 @@ class SettingsDialog(QDialog):
         self.settings_mgr.set("target_language", self.combo_tgt.currentData())
         self.settings_mgr.set("window_opacity", self.opacity_slider.value() / 100.0)
         self.settings_mgr.set("theme", self.combo_theme.currentData())
+        self.settings_mgr.set("orig_pane_ratio", self.combo_pane_ratio.currentData())
         self.accept()

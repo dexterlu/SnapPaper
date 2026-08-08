@@ -100,7 +100,7 @@ class MainWindow(QMainWindow):
         # ----------------------------------------------------
         # 2. Main Content Splitter (Original Text vs Target/Dict/History Tabs)
         # ----------------------------------------------------
-        splitter = QSplitter(Qt.Orientation.Vertical)
+        self.splitter = QSplitter(Qt.Orientation.Vertical)
 
         # --- Top Pane: Original Text Box ---
         orig_card = QFrame()
@@ -139,7 +139,7 @@ class MainWindow(QMainWindow):
         self.orig_text_edit.textChanged.connect(self._on_orig_text_changed)
         orig_layout.addWidget(self.orig_text_edit)
 
-        splitter.addWidget(orig_card)
+        self.splitter.addWidget(orig_card)
 
         # --- Bottom Pane: Result Tabs (Translation, Dictionary, History) ---
         self.tabs = QTabWidget()
@@ -205,10 +205,14 @@ class MainWindow(QMainWindow):
 
         self.tabs.addTab(history_card, "紀錄")
 
-        splitter.addWidget(self.tabs)
-        splitter.setSizes([260, 340])
+        self.splitter.addWidget(self.tabs)
 
-        main_layout.addWidget(splitter)
+        # The splitter has no real height yet during construction, so the
+        # configured ratio can only be translated into pixel sizes once the
+        # event loop has laid the window out.
+        QTimer.singleShot(0, self._restore_splitter_ratio)
+
+        main_layout.addWidget(self.splitter)
 
         # ----------------------------------------------------
         # 3. Status Bar
@@ -252,6 +256,18 @@ class MainWindow(QMainWindow):
         self.set_always_on_top(is_always_top)
 
         self.apply_theme()
+        self._restore_splitter_ratio()
+
+    def _restore_splitter_ratio(self):
+        """Applies the configured original/translation pane split (Settings
+        dialog). No-op until the window has a real height (e.g. during
+        __init__, before the event loop has laid it out)."""
+        total = self.splitter.height()
+        if total <= 0:
+            return
+        ratio = self.settings_mgr.get("orig_pane_ratio", 0.4)
+        top = int(total * ratio)
+        self.splitter.setSizes([top, total - top])
 
     def set_always_on_top(self, enabled: bool):
         flags = self.windowFlags()
