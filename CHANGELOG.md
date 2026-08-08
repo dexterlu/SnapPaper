@@ -7,7 +7,8 @@ All notable changes to SnapPaper will be documented in this file.
 ### Added
 
 - **Japanese/Korean → Chinese auto-translation**: copying Japanese or Korean text now auto-translates to Chinese. Detected by checking for Hiragana/Katakana and Hangul characters before the existing Chinese/English ratio check, since kanji-heavy Japanese text was otherwise being miscounted as Chinese. One-way only (no Chinese → Japanese/Korean), matching the app's read-foreign-papers use case; the existing English↔Chinese bidirectional behavior is unchanged. The same detection logic was ported to the web preview.
-- **Illustrated HTML user manual** (`docs/user-manual.html`): a self-contained walkthrough of the copy-to-translate pipeline, every feature, and settings, linked from the README.
+- **Illustrated HTML manuals**: an end-user guide (`docs/user-guide.html`, install/features/settings/FAQ) and a developer guide (`docs/developer-guide.html`, core pipeline diagram, module notes, and design decisions/known risks), both linked from the README.
+- **Configurable original/translation pane split**: Settings → 外觀調整 now has a 3:7 / 4:6 / 5:5 preset picker for the split between the original-text pane and the translation/dictionary/history tabs (previously a fixed ~43:57 layout), for more reading room on the translated text.
 
 ### Changed
 
