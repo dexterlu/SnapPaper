@@ -2,6 +2,8 @@
 
 > 專為 Win11 / macOS / Linux 設計的常駐系統剪貼簿翻譯、PDF 段落優化與英漢字典工具。
 
+📖 完整圖文使用手冊：[docs/user-manual.html](docs/user-manual.html)
+
 ---
 
 ## 🌟 核心特色 (Key Features)
@@ -54,6 +56,7 @@ cptrans/
 │   ├── settings_dialog.py      # 設定對話框
 │   └── styles.py               # Modern Dark QSS 視覺主題
 ├── docs/                       # 專案文件資料夾
+│   ├── user-manual.html        # 圖文使用手冊
 │   └── development_plan.html   # HTML 規格與開發計畫書
 └── web_app/                    # 網頁版應用程式 (HTML/CSS/JS)
     ├── index.html
