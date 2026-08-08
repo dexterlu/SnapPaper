@@ -1,0 +1,612 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapPaper 開發者指南</title>
+<style>
+  :root {
+    --base: #FBF6EE;
+    --mantle: #F4EADA;
+    --crust: #FFFFFF;
+    --surface0: #EBDCC2;
+    --surface1: #E0D0B2;
+    --surface2: #D9C5A2;
+    --text: #3A2E22;
+    --subtext1: #7A6A55;
+    --subtext0: #A88F6E;
+    --overlay: #B5A489;
+    --accent: #C1793A;
+    --accent2: #B97C86;
+    --rosewater: #B5946A;
+    --red: #C1554B;
+    --green: #7C9473;
+    --shadow: 0 1px 2px rgba(58, 46, 34, 0.06), 0 8px 24px rgba(58, 46, 34, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --base: #241F1B;
+      --mantle: #2B2621;
+      --crust: #1F1B18;
+      --surface0: #382F28;
+      --surface1: #453B32;
+      --surface2: #574C44;
+      --text: #E8DFD3;
+      --subtext1: #C4B8A8;
+      --subtext0: #96897A;
+      --overlay: #6B5F55;
+      --accent: #E0A458;
+      --accent2: #D99AA0;
+      --rosewater: #C4A576;
+      --red: #E08277;
+      --green: #A3BB8E;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --base: #241F1B; --mantle: #2B2621; --crust: #1F1B18;
+    --surface0: #382F28; --surface1: #453B32; --surface2: #574C44;
+    --text: #E8DFD3; --subtext1: #C4B8A8; --subtext0: #96897A; --overlay: #6B5F55;
+    --accent: #E0A458; --accent2: #D99AA0; --rosewater: #C4A576;
+    --red: #E08277; --green: #A3BB8E;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+  :root[data-theme="light"] {
+    --base: #FBF6EE; --mantle: #F4EADA; --crust: #FFFFFF;
+    --surface0: #EBDCC2; --surface1: #E0D0B2; --surface2: #D9C5A2;
+    --text: #3A2E22; --subtext1: #7A6A55; --subtext0: #A88F6E; --overlay: #B5A489;
+    --accent: #C1793A; --accent2: #B97C86; --rosewater: #B5946A;
+    --red: #C1554B; --green: #7C9473;
+    --shadow: 0 1px 2px rgba(58, 46, 34, 0.06), 0 8px 24px rgba(58, 46, 34, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--base);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    font-family: ui-serif, Georgia, "Iowan Old Style", "Noto Serif TC", "PingFang TC", serif;
+    text-wrap: balance;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0;
+  }
+  code, kbd, .mono {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  }
+  kbd {
+    background: var(--surface0);
+    border: 1px solid var(--surface2);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-size: 0.85em;
+  }
+  a { color: var(--accent); }
+  p { margin: 0 0 1em; max-width: 62ch; }
+  ul, ol { margin: 0 0 1em; padding-left: 1.3em; }
+  li { margin-bottom: 0.4em; }
+  figure { margin: 1.6em 0; }
+  figcaption {
+    font-size: 0.86em;
+    color: var(--subtext1);
+    margin-top: 0.6em;
+    max-width: 62ch;
+  }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  .node-box { fill: var(--mantle); stroke: var(--surface1); stroke-width: 1.2; }
+  .node-text { fill: var(--text); font-size: 11px; text-anchor: middle; }
+  .node-text.small { font-size: 9.6px; fill: var(--subtext1); }
+  .flow-line { stroke: var(--subtext0); stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+  .flow-label { fill: var(--subtext0); font-size: 9.6px; text-anchor: middle; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 28px 18px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .toc-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .toc-brand span {
+    font-family: ui-serif, Georgia, "Noto Serif TC", serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  nav.toc a {
+    color: var(--subtext1);
+    text-decoration: none;
+    font-size: 0.92rem;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border-left: 2px solid transparent;
+  }
+  nav.toc a:hover { background: var(--surface0); color: var(--text); }
+  nav.toc .toc-group-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--subtext0);
+    margin: 16px 0 4px 10px;
+  }
+  nav.toc .toc-sub { padding-left: 22px; font-size: 0.87rem; }
+
+  main { min-width: 0; padding: 40px 40px 100px; }
+
+  header.masthead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--surface0);
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  header.masthead h1 { font-size: 1.9rem; margin-bottom: 6px; }
+  header.masthead p.tagline { color: var(--subtext1); margin: 0; max-width: 46ch; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--surface1);
+    color: var(--subtext1);
+    background: var(--mantle);
+    white-space: nowrap;
+  }
+  .badge.accent { border-color: var(--accent); color: var(--accent); }
+
+  section { margin-bottom: 62px; scroll-margin-top: 20px; }
+  section > h2 {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+  }
+  section > p.section-lede {
+    color: var(--subtext1);
+    margin-bottom: 1.6em;
+  }
+  h3 { font-size: 1.12rem; margin-bottom: 8px; }
+  h3.feature-title { display: flex; align-items: center; gap: 8px; }
+
+  .steps { list-style: none; padding: 0; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 2.4em;
+    margin-bottom: 0.9em;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 0.05em;
+    width: 1.6em; height: 1.6em;
+    border-radius: 50%;
+    background: var(--surface0);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.82em;
+    display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, sans-serif;
+  }
+
+  pre {
+    background: var(--crust);
+    border: 1px solid var(--surface0);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow);
+    max-width: 62ch;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--mantle);
+    border: 1px solid var(--surface0);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .feature-card p { margin-bottom: 0; font-size: 0.94rem; color: var(--subtext1); max-width: none; }
+  .feature-card .icon-chip {
+    display: inline-flex;
+    width: 30px; height: 30px;
+    align-items: center; justify-content: center;
+    border-radius: 9px;
+    background: var(--surface0);
+    flex-shrink: 0;
+  }
+
+  .mockup-frame {
+    background: var(--mantle);
+    border: 1px solid var(--surface0);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .mockup-frame svg { display: block; max-width: 100%; height: auto; }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--mantle);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    font-size: 0.92rem;
+    color: var(--subtext1);
+    max-width: 62ch;
+  }
+  .callout strong { color: var(--text); }
+
+  details.faq {
+    border-bottom: 1px solid var(--surface0);
+    padding: 14px 0;
+  }
+  details.faq summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+  }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after {
+    content: "+";
+    color: var(--accent);
+    font-size: 1.3rem;
+    font-family: ui-monospace, monospace;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+  details.faq[open] summary::after { transform: rotate(45deg); }
+  details.faq .faq-body { padding-top: 10px; color: var(--subtext1); font-size: 0.94rem; max-width: 62ch; }
+  details.faq .faq-body p:last-child { margin-bottom: 0; }
+
+  footer.page-footer {
+    border-top: 1px solid var(--surface0);
+    padding-top: 22px;
+    color: var(--subtext0);
+    font-size: 0.86rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.toc {
+      position: static;
+      height: auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--surface0);
+      gap: 4px;
+    }
+    .toc-brand { width: 100%; margin-bottom: 8px; }
+    nav.toc .toc-group-label { display: none; }
+    nav.toc .toc-sub { padding-left: 10px; }
+    main { padding: 28px 20px 80px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="章節導覽">
+    <div class="toc-brand" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 26 26" role="presentation">
+        <rect x="1" y="1" width="24" height="24" rx="7" fill="var(--accent)"></rect>
+        <path d="M8 9 L13 6.5 L18 9 M8 9 L8 17 L13 19.5 L18 17 L18 9 M13 6.5 L13 19.5" stroke="var(--crust)" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
+      </svg>
+      <span>SnapPaper</span>
+    </div>
+    <a href="#quick-start">快速開始</a>
+    <a href="#workflow">核心工作流程</a>
+    <div class="toc-group-label">功能導覽</div>
+    <a class="toc-sub" href="#detect">雙向語言偵測</a>
+    <a class="toc-sub" href="#linebreak">PDF 斷行優化</a>
+    <a class="toc-sub" href="#engines">雙引擎容錯</a>
+    <a class="toc-sub" href="#dictionary">字典與發音</a>
+    <a class="toc-sub" href="#floating">懸浮視窗</a>
+    <a class="toc-sub" href="#tray">系統托盤</a>
+    <a href="#settings">個人化設定</a>
+    <a href="#tips">實用技巧</a>
+    <a href="#faq">常見問題</a>
+  </nav>
+
+  <main>
+    <header class="masthead">
+      <div>
+        <h1>SnapPaper 開發者指南</h1>
+        <p class="tagline">給要跑原始碼、改功能或包執行檔的開發者：核心流程怎麼接、每個模組管什麼。只是想學怎麼用 App，請看<a href="user-guide.html">終端使用者手冊</a>。</p>
+      </div>
+      <div class="badges">
+        <span class="badge accent">v1.1.0</span>
+        <span class="badge">Windows 11</span>
+        <span class="badge">macOS</span>
+        <span class="badge">Linux</span>
+      </div>
+    </header>
+
+    <section id="quick-start">
+      <h2>快速開始</h2>
+      <p class="section-lede">三種執行方式：直接跑原始碼、開網頁預覽版，或打包成獨立執行檔。</p>
+
+      <h3>執行桌面版（Python 3 + PyQt6）</h3>
+      <pre><code>pip install -r requirements.txt
+python3 app.py</code></pre>
+
+      <h3>執行網頁預覽版</h3>
+      <p>不需安裝任何東西，純前端展示同樣的介面概念（未接上翻譯後端）：</p>
+      <pre><code>python3 -m http.server 8080 --directory web_app
+# 開啟瀏覽器造訪 http://localhost:8080</code></pre>
+
+      <h3>打包成獨立執行檔</h3>
+      <pre><code>python3 build.py
+# 產出於 dist/SnapPaper/</code></pre>
+      <div class="callout">
+        <strong>macOS 提示：</strong>從 Releases 下載的 zip 解壓後若顯示「已損毀，無法打開」，是 Gatekeeper 隔離標記造成的（詳見<a href="#faq-gatekeeper">常見問題</a>），不是檔案真的壞了。
+      </div>
+    </section>
+
+    <section id="workflow">
+      <h2>核心工作流程</h2>
+      <p class="section-lede">整個「複製即翻」的機制都在背景執行緒運作，不會卡住視窗。</p>
+
+      <figure class="mockup-frame">
+        <svg viewBox="0 0 860 300" role="img" aria-label="複製文字後，ClipboardListener 偵測到變化，交給 TextOptimizer 整理斷行，接著一定會送進翻譯引擎；若同時是單字且開啟自動查字典，會並行觸發字典查詢，兩條路徑都在背景執行緒執行。">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--subtext0)"></path>
+            </marker>
+          </defs>
+
+          <rect class="node-box" x="8" y="24" width="120" height="64" rx="10"></rect>
+          <text class="node-text" x="68" y="52">剪貼簿</text>
+          <text class="node-text small" x="68" y="68">其他 App 複製文字</text>
+
+          <rect class="node-box" x="162" y="24" width="150" height="64" rx="10"></rect>
+          <text class="node-text" x="237" y="50">ClipboardListener</text>
+          <text class="node-text small" x="237" y="66">每 300ms 輪詢一次</text>
+
+          <rect class="node-box" x="346" y="24" width="170" height="64" rx="10"></rect>
+          <text class="node-text" x="431" y="50">TextOptimizer</text>
+          <text class="node-text small" x="431" y="66">合併斷行・修復連字號</text>
+
+          <rect class="node-box" x="550" y="24" width="180" height="64" rx="10" stroke="var(--accent)"></rect>
+          <text class="node-text" x="640" y="46">MultiEngineTranslator</text>
+          <text class="node-text small" x="640" y="60">背景執行緒：Google 失敗</text>
+          <text class="node-text small" x="640" y="72">才轉 MyMemory</text>
+
+          <rect class="node-box" x="762" y="24" width="90" height="64" rx="10"></rect>
+          <text class="node-text" x="807" y="50">翻譯分頁</text>
+          <text class="node-text small" x="807" y="66">顯示結果</text>
+
+          <line class="flow-line" x1="128" y1="56" x2="160" y2="56"></line>
+          <text class="flow-label" x="144" y="46">複製</text>
+
+          <line class="flow-line" x1="312" y1="56" x2="344" y2="56"></line>
+          <text class="flow-label" x="328" y="46">text_changed</text>
+
+          <line class="flow-line" x1="516" y1="56" x2="548" y2="56"></line>
+          <text class="flow-label" x="532" y="46">已整理文字</text>
+
+          <line class="flow-line" x1="730" y1="56" x2="760" y2="56"></line>
+          <text class="flow-label" x="745" y="46">訊號</text>
+
+          <path class="flow-line" d="M 431 88 C 431 120, 431 130, 431 148"></path>
+          <text class="flow-label" x="479" y="120">是單字時</text>
+
+          <rect class="node-box" x="346" y="150" width="230" height="64" rx="10"></rect>
+          <text class="node-text" x="461" y="172">FreeDictionary.lookup()</text>
+          <text class="node-text small" x="461" y="188">單字＋已開啟自動查字典</text>
+          <text class="node-text small" x="461" y="200">（另一背景執行緒）</text>
+
+          <line class="flow-line" x1="576" y1="182" x2="604" y2="182"></line>
+
+          <rect class="node-box" x="606" y="150" width="150" height="64" rx="10"></rect>
+          <text class="node-text" x="681" y="176">字典分頁</text>
+          <text class="node-text small" x="681" y="192">顯示釋義／音標</text>
+        </svg>
+      </figure>
+      <figcaption>剪貼簿文字整理完斷行後一定會送進翻譯引擎；只有「單字」且「已開啟自動查字典」時才會額外並行查字典，兩條路徑都跑在背景執行緒。</figcaption>
+
+      <ul class="steps">
+        <li>在 PDF 閱讀器、瀏覽器、Word、IDE 等任何地方，用 <kbd>Ctrl</kbd>+<kbd>C</kbd>（macOS 為 <kbd>⌘</kbd>+<kbd>C</kbd>）複製一段文字。</li>
+        <li>SnapPaper 每 300 毫秒檢查一次剪貼簿，偵測到新文字後自動接手，不需要切換視窗。</li>
+        <li>先修好 PDF 常見的斷行、連字號問題，再判斷語言（英文／中文／日文／韓文），顯示在「原文」欄。</li>
+        <li>背景送去翻譯，完成後結果出現在「翻譯」分頁；複製的若是單字，也會同時查英漢字典。</li>
+      </ul>
+    </section>
+
+    <section id="features">
+      <h2>功能導覽</h2>
+      <p class="section-lede">六個核心能力，逐一說明運作方式與限制。</p>
+
+      <h3 id="detect" class="feature-title">雙向語言偵測</h3>
+      <p>複製英文自動翻成繁體中文，複製中文自動翻成英文；複製日文或韓文則會翻成中文（單向，不會反向翻回日文／韓文）。判斷方式不是猜整句「主要語言」，而是先看有沒有平假名／片假名（判定日文）或諺文（判定韓文），沒有的話才用中英文字比例判斷——因為日文句子裡的漢字很容易被誤認成中文。</p>
+      <div class="callout">純漢字、完全沒有假名的日文句子（少見，但論文標題偶爾會有）目前仍會被誤判成中文，這是已知的限制，之後有需要再處理。</div>
+
+      <h3 id="linebreak" class="feature-title">PDF 段落斷行優化</h3>
+      <p>從 PDF 複製出來的文字常常在句子中間就換行、把 <span class="mono">communication</span> 斷成 <span class="mono">com-</span> 換行 <span class="mono">munication</span>。SnapPaper 會自動合併這些斷行、接回連字號拆開的單字，中文與日韓文則直接無縫拼接（不加空白），盡量還原成一段可以正常閱讀、正常翻譯的文字。這項行為可以在設定裡關閉。</p>
+
+      <h3 id="engines" class="feature-title">雙引擎自動容錯</h3>
+      <p>預設用 Google Translate 的免費 GTX 端點；如果失敗，自動改用 MyMemory 免費 API 重試，兩者都不需要註冊或付費金鑰。可以在設定裡指定優先引擎，但失敗轉移的邏輯一定會啟動，翻譯不會因為單一服務暫時掛掉就整個失敗。</p>
+
+      <h3 id="dictionary" class="feature-title">英漢字典與發音</h3>
+      <div class="mockup-frame" style="max-width:420px;">
+        <svg viewBox="0 0 400 190" role="img" aria-label="字典卡片顯示英文單字、音標、發音按鈕、詞性分類的定義與例句，以及中文意思區塊">
+          <rect x="0" y="0" width="400" height="190" rx="12" fill="var(--mantle)" stroke="var(--surface0)"></rect>
+          <text x="18" y="26" font-size="10.5" fill="var(--subtext0)">字典 Dictionary</text>
+          <text x="18" y="50" font-size="17" font-weight="700" fill="var(--accent)">optimize</text>
+          <rect x="90" y="38" width="70" height="18" rx="9" fill="var(--surface0)"></rect>
+          <text x="125" y="51" font-size="10" fill="var(--subtext1)" text-anchor="middle">/ˈɒptɪmaɪz/</text>
+          <circle cx="180" cy="47" r="10" fill="var(--surface1)"></circle>
+          <path d="M177,43 l0,8 l5,-4 z" fill="var(--accent)"></path>
+          <text x="18" y="75" font-size="10.5" fill="var(--rosewater)" font-weight="600">verb 動詞</text>
+          <text x="18" y="92" font-size="10" fill="var(--text)">To make the best or most effective use of something.</text>
+          <text x="18" y="106" font-size="9.5" fill="var(--subtext0)" font-style="italic">e.g. "optimize the workflow"</text>
+          <rect x="14" y="122" width="372" height="52" rx="8" fill="var(--crust)" stroke="var(--surface0)"></rect>
+          <text x="24" y="140" font-size="10.5" fill="var(--subtext0)">中文意思</text>
+          <text x="24" y="158" font-size="10.5" fill="var(--text)">動詞：使最佳化、優化</text>
+        </svg>
+      </div>
+      <p>複製單一英文單字時（設定裡的「單字自動查字典」需開啟），自動抓 IPA 音標、詞性分類的釋義與例句，也會補上一段中文意思。點發音按鈕會播放字典 API 附的錄音，沒有錄音的單字則用系統合成語音朗讀。複製中文單字也可以查，會先翻成英文詞頭再查——因為免費字典資料庫只收英文單字。日文、韓文單字目前不會觸發這個功能。</p>
+
+      <h3 id="floating" class="feature-title">懸浮視窗模式</h3>
+      <div class="mockup-frame" style="max-width:380px;">
+        <svg viewBox="0 0 360 200" role="img" aria-label="懸浮視窗：半透明小面板，含標題列、複製與展開按鈕、翻譯結果區、透明度滑桿">
+          <rect x="0" y="0" width="360" height="200" rx="14" fill="var(--mantle)" stroke="var(--surface1)" opacity="0.96"></rect>
+          <text x="16" y="26" font-size="12" fill="var(--text)">⚡ SnapPaper Mini</text>
+          <rect x="228" y="14" width="46" height="20" rx="6" fill="var(--surface0)"></rect>
+          <text x="251" y="28" font-size="9" text-anchor="middle" fill="var(--subtext1)">複製</text>
+          <rect x="278" y="14" width="46" height="20" rx="6" fill="var(--surface0)"></rect>
+          <text x="301" y="28" font-size="9" text-anchor="middle" fill="var(--subtext1)">還原</text>
+          <circle cx="340" cy="24" r="10" fill="var(--surface0)"></circle>
+          <text x="340" y="28" font-size="10" text-anchor="middle" fill="var(--red)">✕</text>
+          <rect x="14" y="46" width="332" height="112" rx="8" fill="var(--crust)" stroke="var(--surface0)"></rect>
+          <text x="26" y="68" font-size="10.5" fill="var(--text)">深度學習已大幅推進了</text>
+          <text x="26" y="84" font-size="10.5" fill="var(--text)">自然語言處理的準確率。</text>
+          <text x="16" y="184" font-size="9.5" fill="var(--subtext1)">💧 透明度</text>
+          <rect x="70" y="178" width="80" height="4" rx="2" fill="var(--surface1)"></rect>
+          <circle cx="130" cy="180" r="6" fill="var(--accent)"></circle>
+        </svg>
+      </div>
+      <p>無邊框、半透明、永遠置頂的迷你視窗，適合一邊看 PDF 一邊瞄翻譯結果，不會佔用整個螢幕。點主視窗工具列的「懸浮視窗」切換過去，面板上可以直接拖曳移動、調整透明度、複製翻譯結果，或按「還原」叫回主視窗。</p>
+
+      <h3 id="tray" class="feature-title">系統托盤常駐</h3>
+      <p>SnapPaper 會常駐在系統托盤，雙擊圖示叫出主視窗；托盤選單可以直接暫停／啟用自動翻譯監聽、切換懸浮視窗，或結束程式，不需要先開啟主視窗才能操作。</p>
+    </section>
+
+    <section id="settings">
+      <h2>個人化設定</h2>
+      <p class="section-lede">點主視窗右上角「設定」開啟，分成三組：</p>
+
+      <div class="mockup-frame" style="max-width:460px;">
+        <svg viewBox="0 0 420 320" role="img" aria-label="設定視窗分成常規設定、翻譯引擎與語言、外觀調整三個分組">
+          <rect x="0" y="0" width="420" height="320" rx="12" fill="var(--base)" stroke="var(--surface1)"></rect>
+          <text x="18" y="26" font-size="12" font-weight="600" fill="var(--text)">SnapPaper Settings - 偏好設定</text>
+
+          <rect x="14" y="40" width="392" height="86" rx="8" fill="var(--mantle)" stroke="var(--surface0)"></rect>
+          <text x="26" y="58" font-size="10" fill="var(--subtext0)">常規設定</text>
+          <text x="26" y="76" font-size="10" fill="var(--text)">☑ 複製時自動翻譯</text>
+          <text x="26" y="92" font-size="10" fill="var(--text)">☑ 優化 PDF 段落斷行</text>
+          <text x="216" y="76" font-size="10" fill="var(--text)">☑ 視窗保持最上層</text>
+          <text x="216" y="92" font-size="10" fill="var(--text)">☑ 單字自動查字典</text>
+
+          <rect x="14" y="134" width="392" height="86" rx="8" fill="var(--mantle)" stroke="var(--surface0)"></rect>
+          <text x="26" y="152" font-size="10" fill="var(--subtext0)">翻譯引擎與語言</text>
+          <text x="26" y="172" font-size="9.5" fill="var(--subtext1)">翻譯引擎</text>
+          <rect x="120" y="162" width="270" height="18" rx="5" fill="var(--surface0)"></rect>
+          <text x="132" y="175" font-size="9" fill="var(--text)">Google Translate（免費引擎）</text>
+          <text x="26" y="198" font-size="9.5" fill="var(--subtext1)">來源／目標語言</text>
+          <rect x="120" y="188" width="126" height="18" rx="5" fill="var(--surface0)"></rect>
+          <text x="132" y="201" font-size="9" fill="var(--text)">自動偵測</text>
+          <rect x="256" y="188" width="134" height="18" rx="5" fill="var(--surface0)"></rect>
+          <text x="268" y="201" font-size="9" fill="var(--text)">自動偵測</text>
+
+          <rect x="14" y="228" width="392" height="60" rx="8" fill="var(--mantle)" stroke="var(--surface0)"></rect>
+          <text x="26" y="246" font-size="10" fill="var(--subtext0)">外觀調整</text>
+          <text x="26" y="266" font-size="9.5" fill="var(--subtext1)">主題</text>
+          <rect x="70" y="256" width="120" height="18" rx="5" fill="var(--surface0)"></rect>
+          <text x="82" y="269" font-size="9" fill="var(--text)">跟隨系統</text>
+          <text x="210" y="266" font-size="9.5" fill="var(--subtext1)">透明度</text>
+          <rect x="250" y="261" width="90" height="4" rx="2" fill="var(--surface1)"></rect>
+          <circle cx="330" cy="263" r="5" fill="var(--accent)"></circle>
+
+          <rect x="300" y="298" width="106" height="14" rx="7" fill="var(--accent)" opacity="0"></rect>
+          <rect x="304" y="296" width="46" height="18" rx="6" fill="none" stroke="var(--surface2)"></rect>
+          <text x="327" y="309" font-size="9" text-anchor="middle" fill="var(--subtext1)">取消</text>
+          <rect x="356" y="296" width="50" height="18" rx="6" fill="var(--accent)"></rect>
+          <text x="381" y="309" font-size="9" text-anchor="middle" fill="var(--crust)">儲存</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li><strong>常規設定</strong>：複製時自動翻譯、優化 PDF 斷行、視窗保持最上層、單字自動查字典——四個開關獨立控制，關掉「自動翻譯」時仍可用 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOS：<kbd>⌘</kbd>+<kbd>Enter</kbd>）手動觸發。</li>
+        <li><strong>翻譯引擎與語言</strong>：選預設引擎（Google／MyMemory），或把來源／目標語言鎖成固定值（例如永遠英翻中）取代自動偵測——鎖定後就不會再自動判斷日文／韓文。</li>
+        <li><strong>外觀調整</strong>：亮色／暗色／跟隨系統三種主題，以及懸浮視窗以外、主視窗本身的透明度。</li>
+      </ul>
+    </section>
+
+    <section id="tips">
+      <h2>實用技巧</h2>
+      <ul>
+        <li><strong>不會自我循環翻譯：</strong>在 SnapPaper 裡按「複製翻譯」把結果寫回剪貼簿，不會被自己的監聽器再抓一次去重複翻譯。</li>
+        <li><strong>懸浮窗置頂：</strong>搭配「視窗保持最上層」，可以讓懸浮視窗穩定浮在 Adobe Acrobat、SumatraPDF、Edge 等 PDF 閱讀器上方。</li>
+        <li><strong>快捷鍵手動翻譯：</strong>在原文欄按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOS：<kbd>⌘</kbd>+<kbd>Enter</kbd>）可以重新觸發翻譯，不用等剪貼簿事件。</li>
+      </ul>
+    </section>
+
+    <section id="faq">
+      <h2>常見問題</h2>
+
+      <details class="faq" id="faq-gatekeeper">
+        <summary>macOS 下載後顯示「已損毀，無法打開」？</summary>
+        <div class="faq-body">
+          <p>從 Releases 頁面下載的 zip，macOS 會自動加上下載隔離標記（<span class="mono">com.apple.quarantine</span>）。這個 App 目前只有 ad-hoc 簽章、沒有 Apple Developer ID 簽署與公證，Gatekeeper 因此會擋下，訊息看起來像檔案壞了，其實沒有。解壓縮後在終端機執行：</p>
+          <pre><code>xattr -cr /path/to/SnapPaper.app</code></pre>
+          <p>移除隔離標記後就能正常開啟。</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>為什麼沒有「選取文字就自動翻譯」，一定要用複製的？</summary>
+        <div class="faq-body">
+          <p>評估過，決定不做。要做到「選取任意 App 的文字就自動觸發」，技術上只有兩條路：讀取 Accessibility API 的選取範圍——但在 PDF 閱讀器、Word 這類自訂文字渲染引擎的 App 上很不可靠；或是全域監聽滑鼠拖曳、放開時自動模擬 <kbd>Ctrl</kbd>+<kbd>C</kbd>——這在 Excel 等以拖曳選取儲存格為主的軟體上會誤觸發。</p>
+          <p>兩者都需要 Accessibility／Input Monitoring 這類敏感權限，而這個 App 目前未簽署公證，權限授予未必能在每次更新後穩定保留。連有道詞典、CopyTranslator 這類專門做此功能、持續維護多年的工具，在 PDF 場景下都不保證可靠。</p>
+          <p>如果仍然想要類似體驗，可以搭配 PopClip（macOS，付費）之類的選字工具：選取文字後點 PopClip 的「複製」動作，SnapPaper 現有的剪貼簿監聽會自動接手翻譯。</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>翻譯結果一直顯示 [Translation Error]，是壞掉了嗎？</summary>
+        <div class="faq-body">
+          <p>通常是網路暫時連不上兩個免費翻譯服務（Google GTX、MyMemory）皆失敗，而不是程式故障。可以先確認網路連線，或稍後再試——兩個引擎都失敗時才會顯示這個訊息，只要其中一個復原就能正常運作。</p>
+        </div>
+      </details>
+    </section>
+
+    <footer class="page-footer">
+      <span>SnapPaper（論文快譯通）· 依 core/、ui/ 原始碼行為撰寫，如介面調整請同步更新本手冊</span>
+      <span>docs/developer-guide.html</span>
+    </footer>
+  </main>
+</div>
