@@ -12,7 +12,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.settings_mgr = settings_mgr
         self.setWindowTitle("SnapPaper Settings - 偏好設定")
-        self.setFixedSize(420, 480)
+        self.setFixedSize(420, 510)
         self.init_ui()
 
     def init_ui(self):
@@ -34,10 +34,19 @@ class SettingsDialog(QDialog):
         self.cb_dict = QCheckBox("Auto Word Lookup / 單字自動查字典")
         self.cb_dict.setChecked(self.settings_mgr.get("auto_dictionary_lookup", True))
 
+        self.cb_auto_ocr = QCheckBox("Auto Image Recognition / 複製圖片時自動辨識文字")
+        self.cb_auto_ocr.setToolTip(
+            "複製截圖等圖片時自動辨識文字並翻譯（需要下載辨識模型）\n"
+            "注意：macOS 預設的 Cmd+Shift+3/4 是存成檔案，不會進剪貼簿\n"
+            "要截圖後直接觸發辨識，請用 Cmd+Ctrl+Shift+3/4（複製到剪貼簿）"
+        )
+        self.cb_auto_ocr.setChecked(self.settings_mgr.get("auto_ocr", True))
+
         gen_layout.addWidget(self.cb_auto_trans)
         gen_layout.addWidget(self.cb_optimize)
         gen_layout.addWidget(self.cb_always_top)
         gen_layout.addWidget(self.cb_dict)
+        gen_layout.addWidget(self.cb_auto_ocr)
 
         # Translation Engine & Language Group
         engine_group = QGroupBox("Translation & Language / 翻譯引擎與語言")
@@ -135,6 +144,7 @@ class SettingsDialog(QDialog):
         self.settings_mgr.set("optimize_line_breaks", self.cb_optimize.isChecked())
         self.settings_mgr.set("always_on_top", self.cb_always_top.isChecked())
         self.settings_mgr.set("auto_dictionary_lookup", self.cb_dict.isChecked())
+        self.settings_mgr.set("auto_ocr", self.cb_auto_ocr.isChecked())
         self.settings_mgr.set("translation_engine", self.combo_engine.currentData())
         self.settings_mgr.set("source_language", self.combo_src.currentData())
         self.settings_mgr.set("target_language", self.combo_tgt.currentData())

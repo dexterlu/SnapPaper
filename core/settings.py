@@ -20,6 +20,7 @@ class SettingsManager:
         "max_history_count": 50,
         "auto_dictionary_lookup": True,
         "orig_pane_ratio": 0.4,
+        "auto_ocr": True,
     }
 
     def __init__(self, config_dir: Path = None):
