@@ -345,6 +345,16 @@ class MainWindow(QMainWindow):
         buffer.close()
 
         self.status_bar.showMessage("辨識圖片中…")
+        # OCR + translation together can take several seconds (first-run
+        # model load alone is a few seconds) - a status bar message alone is
+        # easy to miss, and a silent gap invites the user to copy again
+        # thinking nothing happened. Dimmed so it doesn't read like an actual
+        # translation result. Gets reset once translation finishes, or if
+        # OCR comes back empty/fails (see _on_ocr_finished/_on_ocr_error).
+        theme = self.settings_mgr.get("theme", "dark")
+        muted_color = QSSStyles.get_palette(theme)["subtext0"]
+        self.trans_text_edit.setStyleSheet(f"color: {muted_color};")
+        self.trans_text_edit.setPlainText("辨識翻譯中…")
         self.start_ocr(image_bytes)
 
     def start_ocr(self, image_bytes: bytes):
@@ -365,11 +375,15 @@ class MainWindow(QMainWindow):
 
     def _on_ocr_error(self, message: str):
         self.status_bar.showMessage(f"圖片辨識失敗：{message}", 8000)
+        self.trans_text_edit.setStyleSheet("")
+        self.trans_text_edit.clear()
 
     def _on_ocr_finished(self, text: str, confidence: float):
         logger.debug(f"OCR result: confidence={confidence:.2f}, text={text[:80]!r}")
         if not text.strip():
             self.status_bar.showMessage("圖片中沒有辨識到文字", 5000)
+            self.trans_text_edit.setStyleSheet("")
+            self.trans_text_edit.clear()
             return
 
         if confidence < LOW_CONFIDENCE_THRESHOLD:
@@ -387,6 +401,7 @@ class MainWindow(QMainWindow):
             TranslationEngine.MYMEMORY: "MyMemory",
             TranslationEngine.BING_FREE: "Bing 翻譯",
         }
+        self.trans_text_edit.setStyleSheet("")
         self.trans_text_edit.setPlainText(trans)
         self.engine_lbl.setText(engine_labels.get(engine, engine))
         self.status_bar.showMessage(f"翻譯完成（{engine_labels.get(engine, engine)}）", 5000)
