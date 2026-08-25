@@ -1,23 +1,27 @@
 import sys
 import threading
+import logging
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit,
     QPushButton, QCheckBox, QComboBox, QSplitter, QTabWidget, QListWidget,
     QListWidgetItem, QStatusBar, QFrame, QApplication, QMessageBox, QDialog
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QTimer
-from PyQt6.QtGui import QFont, QKeySequence, QShortcut
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QBuffer, QIODevice
+from PyQt6.QtGui import QFont, QKeySequence, QShortcut, QImage
 
 from core.settings import SettingsManager
 from core.clipboard_listener import ClipboardListener
 from core.text_optimizer import TextOptimizer
 from core.translator import MultiEngineTranslator, TranslationEngine
 from core.dictionary import FreeDictionary
+from core.image_recognizer import ImageRecognizer, LOW_CONFIDENCE_THRESHOLD
 from ui.styles import QSSStyles
 from ui.dict_card import DictCardWidget
 from ui.float_window import FloatingWindow
 from ui.settings_dialog import SettingsDialog
 from ui.icons import load_app_icon
+
+logger = logging.getLogger("SnapPaper.MainWindow")
 
 class MainWindow(QMainWindow):
     """
@@ -29,20 +33,26 @@ class MainWindow(QMainWindow):
     # Threading signals
     translation_finished = pyqtSignal(str, str, str, str) # (orig_text, trans_text, src_lang, engine)
     dict_finished = pyqtSignal(dict, str) # (dict_data, word)
+    ocr_finished = pyqtSignal(str, float) # (recognized_text, confidence)
+    ocr_error = pyqtSignal(str) # (error_message)
 
     def __init__(self):
         super().__init__()
         self.settings_mgr = SettingsManager()
         self.clipboard_listener = ClipboardListener(self)
         self.float_window = FloatingWindow()
-        
+        self.image_recognizer = ImageRecognizer()
+
         self.history = []
         self._pending_translation_text = ""
 
         # Connect signals
         self.translation_finished.connect(self._on_translation_finished)
         self.dict_finished.connect(self._on_dict_finished)
+        self.ocr_finished.connect(self._on_ocr_finished)
+        self.ocr_error.connect(self._on_ocr_error)
         self.clipboard_listener.text_changed.connect(self.handle_copied_text)
+        self.clipboard_listener.image_changed.connect(self.handle_copied_image)
         self.float_window.restore_main_requested.connect(self.show_main_window)
         self.float_window.copy_requested.connect(self._copy_to_clipboard)
 
@@ -323,6 +333,66 @@ class MainWindow(QMainWindow):
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def handle_copied_image(self, image: QImage):
+        """Called when a new image is detected on clipboard (e.g. a PDF/document screenshot)."""
+        if not self.settings_mgr.get("auto_ocr", True):
+            return
+
+        buffer = QBuffer()
+        buffer.open(QIODevice.OpenModeFlag.ReadWrite)
+        image.save(buffer, "PNG")
+        image_bytes = bytes(buffer.data())
+        buffer.close()
+
+        self.status_bar.showMessage("辨識圖片中…")
+        # OCR + translation together can take several seconds (first-run
+        # model load alone is a few seconds) - a status bar message alone is
+        # easy to miss, and a silent gap invites the user to copy again
+        # thinking nothing happened. Dimmed so it doesn't read like an actual
+        # translation result. Gets reset once translation finishes, or if
+        # OCR comes back empty/fails (see _on_ocr_finished/_on_ocr_error).
+        theme = self.settings_mgr.get("theme", "dark")
+        muted_color = QSSStyles.get_palette(theme)["subtext0"]
+        self.trans_text_edit.setStyleSheet(f"color: {muted_color};")
+        self.trans_text_edit.setPlainText("辨識翻譯中…")
+        self.start_ocr(image_bytes)
+
+    def start_ocr(self, image_bytes: bytes):
+        """Runs OCR (EasyOCR, lazy-loaded on first call) in a background thread."""
+        def worker():
+            try:
+                result = self.image_recognizer.recognize(image_bytes)
+            except Exception as e:
+                # e.g. easyocr not installed, or its model download got blocked -
+                # without this, the exception dies silently in this thread and
+                # the status bar is left stuck on "辨識圖片中…" forever.
+                logger.exception("OCR failed")
+                self.ocr_error.emit(str(e))
+                return
+            self.ocr_finished.emit(result.text, result.confidence)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _on_ocr_error(self, message: str):
+        self.status_bar.showMessage(f"圖片辨識失敗：{message}", 8000)
+        self.trans_text_edit.setStyleSheet("")
+        self.trans_text_edit.clear()
+
+    def _on_ocr_finished(self, text: str, confidence: float):
+        logger.debug(f"OCR result: confidence={confidence:.2f}, text={text[:80]!r}")
+        if not text.strip():
+            self.status_bar.showMessage("圖片中沒有辨識到文字", 5000)
+            self.trans_text_edit.setStyleSheet("")
+            self.trans_text_edit.clear()
+            return
+
+        if confidence < LOW_CONFIDENCE_THRESHOLD:
+            self.status_bar.showMessage(f"辨識完成，但信心不足（{confidence:.0%}），請核對辨識結果", 6000)
+        else:
+            self.status_bar.showMessage(f"辨識完成（信心 {confidence:.0%}）", 3000)
+
+        self.handle_copied_text(text)
+
     def _on_translation_finished(self, orig: str, trans: str, src: str, engine: str):
         if orig != self._pending_translation_text:
             return
@@ -331,6 +401,7 @@ class MainWindow(QMainWindow):
             TranslationEngine.MYMEMORY: "MyMemory",
             TranslationEngine.BING_FREE: "Bing 翻譯",
         }
+        self.trans_text_edit.setStyleSheet("")
         self.trans_text_edit.setPlainText(trans)
         self.engine_lbl.setText(engine_labels.get(engine, engine))
         self.status_bar.showMessage(f"翻譯完成（{engine_labels.get(engine, engine)}）", 5000)

@@ -1,4 +1,5 @@
 from PyQt6.QtCore import QObject, pyqtSignal, QTimer
+from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import QApplication
 import logging
 
@@ -6,14 +7,17 @@ logger = logging.getLogger("SnapPaper.ClipboardListener")
 
 class ClipboardListener(QObject):
     """
-    Monitors system clipboard for changes and emits signal when new text is copied.
+    Monitors system clipboard for changes and emits a signal when new text
+    or a new image is copied.
     """
     text_changed = pyqtSignal(str)
+    image_changed = pyqtSignal(QImage)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.clipboard = QApplication.clipboard()
         self.last_text = ""
+        self.last_image = QImage()
         self.ignore_next = False
         self.enabled = True
 
@@ -36,6 +40,20 @@ class ClipboardListener(QObject):
 
     def _check_clipboard(self):
         if not self.enabled:
+            return
+
+        if self.clipboard.mimeData().hasImage():
+            image = self.clipboard.image()
+            # QClipboard.image() re-decodes from the system pasteboard on
+            # every call on some platforms (macOS), so two fetches of the
+            # same unchanged clipboard content come back as distinct QImage
+            # objects with different cacheKey()s - compare by content (a
+            # native, buffer-level comparison) instead of by cacheKey to
+            # actually detect "did the clipboard image change".
+            if not image.isNull() and image != self.last_image:
+                self.last_image = image
+                logger.debug("New clipboard image detected")
+                self.image_changed.emit(image)
             return
 
         text = self.clipboard.text().strip()
