@@ -1,9 +1,17 @@
 import logging
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 from typing import List, Tuple
 
 logger = logging.getLogger("SnapPaper.ImageRecognizer")
+
+# EasyOCR caches downloaded model weights under here (see Phase 0 testing:
+# scripts/ocr_phase0_check.py measured ~316MB across both Chinese variants).
+# Used only to tell "never downloaded anything yet" apart from "models are
+# on disk already" for first-run UI messaging - not tied to exact filenames,
+# since those are an EasyOCR implementation detail that could change.
+_EASYOCR_MODEL_DIR = Path.home() / ".EasyOCR" / "model"
 
 # From Phase 0 testing (scripts/ocr_phase0_check.py) against real screenshots:
 # running the wrong Chinese variant reader on an image lands average box
@@ -46,6 +54,25 @@ class ImageRecognizer:
         self._reader_tra = None
         self._reader_sim = None
         self._load_lock = threading.Lock()
+
+    def loading_state(self) -> str:
+        """
+        What recognize() is about to do, so the UI can show an accurate
+        message before kicking off the (slow) first call:
+        - "ready": both readers already loaded in this process - recognize()
+          will run at normal speed.
+        - "loading": readers not loaded yet in this process, but model
+          weights are already on disk (e.g. a previous run downloaded them) -
+          recognize() will block for a few seconds while loading into memory.
+        - "downloading": no cached weights found at all - recognize() will
+          block for as long as it takes to download ~300MB (Phase 0 measured
+          this taking 30s+ depending on connection).
+        """
+        if self._reader_tra is not None and self._reader_sim is not None:
+            return "ready"
+        if _EASYOCR_MODEL_DIR.is_dir() and any(_EASYOCR_MODEL_DIR.iterdir()):
+            return "loading"
+        return "downloading"
 
     def _get_reader(self, lang: str):
         import easyocr

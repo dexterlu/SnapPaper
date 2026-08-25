@@ -344,17 +344,32 @@ class MainWindow(QMainWindow):
         image_bytes = bytes(buffer.data())
         buffer.close()
 
-        self.status_bar.showMessage("辨識圖片中…")
-        # OCR + translation together can take several seconds (first-run
-        # model load alone is a few seconds) - a status bar message alone is
-        # easy to miss, and a silent gap invites the user to copy again
-        # thinking nothing happened. Dimmed so it doesn't read like an actual
-        # translation result. Gets reset once translation finishes, or if
-        # OCR comes back empty/fails (see _on_ocr_finished/_on_ocr_error).
+        # Checked before starting the worker thread so the message on screen
+        # matches what recognize() is actually about to do - without this,
+        # a first-ever OCR silently blocks for 30s+ downloading ~300MB of
+        # model weights and looks indistinguishable from the app hanging.
+        loading_state = self.image_recognizer.loading_state()
+        if loading_state == "downloading":
+            status_message = "下載辨識模型中（約 300MB，視網路速度可能需要數十秒到數分鐘）…"
+            pane_message = "首次使用圖片辨識，需下載辨識模型，請耐心等候…"
+        elif loading_state == "loading":
+            status_message = "載入辨識模型中…"
+            pane_message = "載入辨識模型中，請稍候…"
+        else:
+            status_message = "辨識圖片中…"
+            pane_message = "辨識翻譯中…"
+
+        self.status_bar.showMessage(status_message)
+        # OCR + translation together can take several seconds even once
+        # models are warm - a status bar message alone is easy to miss, and
+        # a silent gap invites the user to copy again thinking nothing
+        # happened. Dimmed so it doesn't read like an actual translation
+        # result. Gets reset once translation finishes, or if OCR comes back
+        # empty/fails (see _on_ocr_finished/_on_ocr_error).
         theme = self.settings_mgr.get("theme", "dark")
         muted_color = QSSStyles.get_palette(theme)["subtext0"]
         self.trans_text_edit.setStyleSheet(f"color: {muted_color};")
-        self.trans_text_edit.setPlainText("辨識翻譯中…")
+        self.trans_text_edit.setPlainText(pane_message)
         self.start_ocr(image_bytes)
 
     def start_ocr(self, image_bytes: bytes):
