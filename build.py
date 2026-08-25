@@ -25,6 +25,19 @@ def build():
         "--name", "SnapPaper",
         "--clean",
         "--add-data", f"{current_dir / 'assets'}{os.pathsep}assets",
+        # scipy._external.array_api_compat's numpy backend loads its fft/
+        # linalg submodules via `__import__(__package__ + ".fft")` - a
+        # computed (non-literal) import PyInstaller's static scanner can't
+        # see. `--collect-submodules scipy` (the whole package) does NOT
+        # reliably pick this up - the bundled hook-scipy.py hint references
+        # a stale "scipy._lib.array_api_compat..." path from an older scipy
+        # layout, and walking the full scipy tree apparently never reaches
+        # `_external`. Targeting the subtree directly does find it
+        # (verified: PyInstaller.utils.hooks.collect_submodules('scipy._external')
+        # returns the numpy.fft/numpy.linalg modules that crash without this).
+        # Without this the frozen build crashes with ModuleNotFoundError the
+        # first time OCR actually runs, not at build time.
+        "--collect-submodules", "scipy._external",
     ]
 
     # PyInstaller's --icon expects a platform-native format: .ico on Windows,

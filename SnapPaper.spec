@@ -1,12 +1,16 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_submodules
+
+hiddenimports = []
+hiddenimports += collect_submodules('scipy._external')
 
 
 a = Analysis(
-    ['/media/js/exDisk/repos/cptrans/app.py'],
+    ['/Volumes/workspace/SnapPaper/app.py'],
     pathex=[],
     binaries=[],
-    datas=[],
-    hiddenimports=[],
+    datas=[('/Volumes/workspace/SnapPaper/assets', 'assets')],
+    hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -41,4 +45,10 @@ coll = COLLECT(
     upx=True,
     upx_exclude=[],
     name='SnapPaper',
+)
+app = BUNDLE(
+    coll,
+    name='SnapPaper.app',
+    icon=None,
+    bundle_identifier=None,
 )
