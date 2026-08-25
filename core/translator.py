@@ -1,8 +1,10 @@
 import urllib.request
 import urllib.parse
+import urllib.error
 import json
 import re
 import logging
+import time
 from typing import Tuple, Optional
 
 from core.http import urlopen
@@ -21,6 +23,15 @@ class MultiEngineTranslator:
     """
 
     USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+    # These free endpoints rate-limit by IP with an HTTP 429, not a documented
+    # quota - once one starts 429ing, every request against it fails until the
+    # limit window clears. Retrying it on every single translate() call just
+    # burns a doomed request before falling through to the next engine, so an
+    # engine that just got a 429 is skipped for a cooldown window instead.
+    # Keyed by engine name -> monotonic timestamp when it's safe to retry.
+    _cooldown_until = {}
+    RATE_LIMIT_COOLDOWN_SECONDS = 300
 
     @classmethod
     def detect_language(cls, text: str) -> Tuple[str, str]:
@@ -60,6 +71,15 @@ class MultiEngineTranslator:
             return 'en', 'zh-TW'
 
     @classmethod
+    def _in_cooldown(cls, engine: str) -> bool:
+        return time.monotonic() < cls._cooldown_until.get(engine, 0)
+
+    @classmethod
+    def _start_cooldown(cls, engine: str):
+        cls._cooldown_until[engine] = time.monotonic() + cls.RATE_LIMIT_COOLDOWN_SECONDS
+        logger.warning(f"Engine '{engine}' rate-limited (429) - skipping it for {cls.RATE_LIMIT_COOLDOWN_SECONDS}s")
+
+    @classmethod
     def translate(cls, text: str, src_lang: str = "auto", tgt_lang: str = "auto", engine: str = TranslationEngine.GOOGLE_FREE) -> Tuple[str, str, str]:
         """
         Translates text using specified engine with fallback logic.
@@ -80,8 +100,19 @@ class MultiEngineTranslator:
             if e not in engines_to_try:
                 engines_to_try.append(e)
 
+        # Skip engines still in their post-429 cooldown window - but if that
+        # would skip everything, try them anyway rather than giving up
+        # outright (the cooldown might be stale, e.g. the IP-level block
+        # cleared early).
+        available = [e for e in engines_to_try if not cls._in_cooldown(e)]
+        if not available:
+            available = engines_to_try
+        elif len(available) < len(engines_to_try):
+            skipped = [e for e in engines_to_try if e not in available]
+            logger.debug(f"Skipping engines still in cooldown: {skipped}")
+
         last_error = ""
-        for eng in engines_to_try:
+        for eng in available:
             try:
                 if eng == TranslationEngine.GOOGLE_FREE:
                     result = cls._translate_google_free(text, actual_src, actual_tgt)
@@ -89,11 +120,13 @@ class MultiEngineTranslator:
                     result = cls._translate_mymemory(text, actual_src, actual_tgt)
                 else:
                     result = cls._translate_google_free(text, actual_src, actual_tgt)
-                
+
                 if result:
                     return result, actual_src, eng
             except Exception as ex:
                 last_error = str(ex)
+                if isinstance(ex, urllib.error.HTTPError) and ex.code == 429:
+                    cls._start_cooldown(eng)
                 logger.warning(f"Engine '{eng}' failed: {ex}. Trying next engine...")
 
         return f"[Translation Error: {last_error or 'All free engines failed'}]", actual_src, engine
