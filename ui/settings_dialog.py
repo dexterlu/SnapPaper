@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt
 from core.settings import SettingsManager
+from ui.about_dialog import AboutDialog
 
 class SettingsDialog(QDialog):
     """Settings configuration dialog for CopyTrans."""
@@ -126,18 +127,32 @@ class SettingsDialog(QDialog):
 
         # Bottom Action Buttons
         btn_layout = QHBoxLayout()
+        about_btn = QPushButton("About / 關於")
+        # Qt auto-promotes the first-created autoDefault QPushButton in a
+        # dialog to be its Enter-key default when none is set explicitly -
+        # since about_btn is now created first, it would otherwise steal
+        # that role from save_btn (pressing Enter to confirm a settings
+        # change would open About instead of saving).
+        about_btn.setAutoDefault(False)
+        about_btn.clicked.connect(self._open_about_dialog)
+
         save_btn = QPushButton("Save / 儲存設定")
         save_btn.setObjectName("accent_btn")
+        save_btn.setDefault(True)
         save_btn.clicked.connect(self._on_save)
 
         cancel_btn = QPushButton("Cancel / 取消")
         cancel_btn.clicked.connect(self.reject)
 
+        btn_layout.addWidget(about_btn)
         btn_layout.addStretch()
         btn_layout.addWidget(cancel_btn)
         btn_layout.addWidget(save_btn)
 
         layout.addLayout(btn_layout)
+
+    def _open_about_dialog(self):
+        AboutDialog(self).exec()
 
     def _on_save(self):
         self.settings_mgr.set("auto_translate_on_copy", self.cb_auto_trans.isChecked())
