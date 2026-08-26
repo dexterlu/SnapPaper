@@ -2,6 +2,12 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.3.0] - 2026-08-26
+
+### Added
+
+- **About dialog**: Settings now has an "About / 關於" button showing the app logo, current version, a short tagline, library credits (PyQt6, EasyOCR), and a link to the GitHub repo.
+
 ## [1.2.0] - 2026-08-26
 
 ### Added
