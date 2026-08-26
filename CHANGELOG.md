@@ -2,6 +2,17 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.2.0] - 2026-08-26
+
+### Added
+
+- **Image OCR + auto-translate**: copying an image to the clipboard (e.g. a screenshot of a scanned PDF or a document you can't select text from) now runs on-device text recognition before translating it, using EasyOCR with both Traditional and Simplified Chinese models. Both models run on every image and whichever result has higher confidence is kept, since running the wrong Chinese variant reliably produces garbled text - a low-confidence result is flagged in the status bar instead of being shown as if it were reliable. A new "複製圖片時自動辨識文字" setting (on by default) lets this be turned off. The translation pane shows a dimmed "辨識翻譯中…" status while OCR and translation are running, and a first-run notice while the OCR model weights (~300MB) download the first time the feature is used.
+
+### Fixed
+
+- Translation requests no longer keep retrying a translation engine that just returned an HTTP 429 (rate-limited) - it's skipped for 5 minutes and the next engine is tried immediately, instead of failing the same doomed request on every single translation while the rate limit is in effect.
+- Packaged builds (PyInstaller) crashed the first time OCR actually ran, due to a scipy submodule (`scipy._external.array_api_compat`'s numpy backend) that PyInstaller's static import scanner couldn't detect. Verified fixed on macOS, Windows 11, and Linux builds.
+
 ## [1.1.0] - 2026-08-08
 
 ### Added
