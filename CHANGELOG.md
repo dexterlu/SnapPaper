@@ -2,6 +2,12 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.3.1] - 2026-08-31
+
+### Fixed
+
+- Translating a long paragraph (over 500 characters - common when copying from a PDF) while the MyMemory engine was in use (either selected directly, or as the automatic fallback whenever Google Translate is rate-limited) could display MyMemory's raw "QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY: 500 CHARS" error message as if it were the actual translation. Long text is now split into chunks before being sent, and that error string is treated as a failure instead of a result if it ever shows up anyway.
+
 ## [1.3.0] - 2026-08-26
 
 ### Added
