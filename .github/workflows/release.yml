@@ -72,10 +72,23 @@ jobs:
               ditto -c -k --sequesterRsrc --keepParent SnapPaper.app "../SnapPaper-${{ github.ref_name }}-macos.zip"
           - os: ubuntu-22.04
             asset: linux
+            # No -v: the PyInstaller bundle for this app (torch/scipy/
+            # easyocr) has on the order of tens of thousands of files, and
+            # verbose tar prints one log line per file - unlike ditto/
+            # Compress-Archive on the other two platforms (both silent by
+            # default), this was flooding the log stream and is the prime
+            # suspect for three consecutive silent, log-less job deaths at
+            # exactly this step.
             archive_cmd: |
               cd dist
-              tar -czvf "../SnapPaper-${{ github.ref_name }}-linux.tar.gz" SnapPaper
+              tar -czf "../SnapPaper-${{ github.ref_name }}-linux.tar.gz" SnapPaper
     runs-on: ${{ matrix.os }}
+    # Safety net: if a job ever silently dies again (as the Linux job did
+    # three times running, with zero log output, before the verbose tar fix
+    # above), this at least produces a clear "step exceeded timeout"
+    # failure instead of an unexplained one. Builds normally finish in a
+    # few minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
