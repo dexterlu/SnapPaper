@@ -12,6 +12,10 @@ env/
 build/
 dist/
 
+# Release archives produced by scripts/release_local.py at the repo root
+SnapPaper-v*.zip
+SnapPaper-v*.tar.gz
+
 # OS/editor cruft
 .DS_Store
 .vscode/
