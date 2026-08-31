@@ -178,17 +178,76 @@ class MultiEngineTranslator:
                 groups.append({"pos": pos, "words": list(words)[:8]})
         return groups
 
+    # MyMemory's free/anonymous tier (no registered email/API key) hard-caps
+    # queries at 500 characters - and instead of an HTTP error, it returns
+    # 200 OK with the literal string "QUERY LENGTH LIMIT EXCEEDED. MAX
+    # ALLOWED QUERY: 500 CHARS" as the translatedText. Left unchecked, that
+    # string gets displayed to the user as if it were a real translation.
+    # Long paragraphs copied from a PDF routinely exceed 500 chars, so this
+    # has to be handled by chunking before the request, not by reacting to
+    # the error after - a few characters of slack below 500 covers any
+    # encoding-length edge case.
+    MYMEMORY_MAX_CHARS = 480
+
     @classmethod
     def _translate_mymemory(cls, text: str, src: str, tgt: str) -> str:
-        """Calls MyMemory Free Translation API."""
+        """Calls MyMemory Free Translation API, chunking text over the
+        anonymous-tier length cap into multiple requests."""
         # MyMemory expects language pair e.g. en|zh-TW
         src_code = "en" if src == "auto" else src
         langpair = f"{src_code}|{tgt}"
+
+        chunks = cls._split_for_mymemory(text)
+        translated_chunks = [cls._translate_mymemory_chunk(chunk, langpair) for chunk in chunks]
+        return cls._join_translated_chunks(translated_chunks, tgt)
+
+    @classmethod
+    def _translate_mymemory_chunk(cls, text: str, langpair: str) -> str:
         url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(text)}&langpair={urllib.parse.quote(langpair)}"
         req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
         with urlopen(req, timeout=8) as response:
             res_str = response.read().decode('utf-8')
             data = json.loads(res_str)
-            if data and "responseData" in data and "translatedText" in data["responseData"]:
-                return data["responseData"]["translatedText"]
-            raise ValueError("Invalid MyMemory response format")
+            if not (data and "responseData" in data and "translatedText" in data["responseData"]):
+                raise ValueError("Invalid MyMemory response format")
+
+            translated = data["responseData"]["translatedText"]
+            if "QUERY LENGTH LIMIT EXCEEDED" in translated.upper():
+                raise ValueError(f"MyMemory rejected query length: {translated}")
+            return translated
+
+    @staticmethod
+    def _split_for_mymemory(text: str) -> list:
+        """Splits text into pieces under MYMEMORY_MAX_CHARS, preferring to
+        break at a paragraph/sentence/word boundary so translation quality
+        does not suffer from a word being cut in half."""
+        max_len = MultiEngineTranslator.MYMEMORY_MAX_CHARS
+        if len(text) <= max_len:
+            return [text]
+
+        chunks = []
+        remaining = text
+        while len(remaining) > max_len:
+            window = remaining[:max_len]
+            split_at = 0
+            for boundary in ('\n\n', '。', '！', '？', '. ', '! ', '? ', '\n', ' '):
+                idx = window.rfind(boundary)
+                if idx > 0:
+                    split_at = idx + len(boundary)
+                    break
+            if split_at <= 0:
+                split_at = max_len  # no natural boundary - hard cut
+            chunks.append(remaining[:split_at])
+            remaining = remaining[split_at:]
+        if remaining:
+            chunks.append(remaining)
+        return chunks
+
+    @staticmethod
+    def _join_translated_chunks(chunks: list, tgt_lang: str) -> str:
+        """Chinese doesn't use spaces between sentences/words the way Latin
+        scripts do - joining with a space would leave visible gaps that
+        don't belong in the output."""
+        if tgt_lang.lower().startswith("zh"):
+            return "".join(chunks)
+        return re.sub(r'[ \t]+', ' ', " ".join(c.strip() for c in chunks))
