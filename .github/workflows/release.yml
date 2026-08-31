@@ -114,6 +114,26 @@ jobs:
         if: runner.os == 'Linux'
         run: python3 build.py
 
+      - name: Report disk space (Linux)
+        # The linux job died silently (no log output at all, ~5 min
+        # runtime) mid-way through the packaging step twice in a row, which
+        # looks like the runner itself ran out of disk and got killed
+        # before it could flush logs - diagnostic output in case it happens
+        # again, plus actually freeing space below rather than just
+        # reporting it.
+        if: runner.os == 'Linux'
+        run: df -h
+
+      - name: Free PyInstaller build/ intermediate directory before packaging
+        # build/ is PyInstaller's working directory (unpacked/analyzed
+        # files) - dist/ is the actual output being packaged below. build/
+        # serves no further purpose once the build above has finished, and
+        # on this now-OCR-sized app it is hundreds of MB of pure waste
+        # sitting on a disk that is about to also need room for the
+        # compressed archive.
+        shell: bash
+        run: rm -rf build
+
       - name: Package artifact
         shell: bash
         run: ${{ matrix.archive_cmd }}
