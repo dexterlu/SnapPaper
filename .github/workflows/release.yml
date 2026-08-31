@@ -4,7 +4,12 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      include_linux:
+        description: "Also build and release the Linux artifact"
+        type: boolean
+        default: false
 
 jobs:
   # Creates the (empty) draft release before the matrix jobs run, so each
@@ -43,8 +48,20 @@ jobs:
     # create-release only runs on a real tag push - on workflow_dispatch
     # (manual dry runs, no tag) it's skipped by its own `if`, and this job
     # must still proceed in that case rather than being skipped too, which
-    # is what a bare `needs:` would otherwise do by default.
-    if: always() && (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
+    # is what a bare `needs:` would otherwise do by default. The Linux leg
+    # is additionally skipped unless explicitly requested via the
+    # include_linux workflow_dispatch input - a plain `git push` of a tag
+    # cannot carry input parameters, so getting a Linux build/release
+    # requires manually running this workflow against that tag (Actions
+    # tab -> Run workflow -> pick the tag -> check "Also build and release
+    # the Linux artifact", or `gh workflow run release.yml --ref vX.Y.Z -f
+    # include_linux=true`). The explicit event_name check avoids relying on
+    # how `inputs.*` behaves on an event type that never had inputs
+    # (tag push) - it short-circuits before that lookup ever happens.
+    if: >
+      always() &&
+      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped') &&
+      (matrix.asset != 'linux' || (github.event_name == 'workflow_dispatch' && inputs.include_linux == true))
     permissions:
       contents: write
     strategy:
