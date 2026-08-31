@@ -49,11 +49,17 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
-      # Linux is pinned to an older Ubuntu on purpose: glibc only guarantees
-      # forward compatibility, so a binary built on ubuntu-latest (24.04,
-      # glibc 2.39) fails to load on most people's actual installs (e.g.
-      # 22.04 LTS, glibc 2.35) with a "GLIBC_x.xx not found" error. Building
-      # on the older runner produces a binary that runs on both.
+      # Linux was pinned to ubuntu-22.04 for glibc forward-compatibility
+      # (a binary built on a newer glibc fails on older installs with
+      # "GLIBC_x.xx not found", so building on the oldest still-common LTS
+      # maximizes compatibility). Moved to ubuntu-24.04 after five
+      # consecutive Linux release builds died silently at the packaging
+      # step with zero log output and 0 billable ms recorded by GitHub's
+      # own metering (GitHub not charging for a job run is its own signal
+      # that the failure was attributed to their infrastructure, not our
+      # script) - ubuntu-22.04 is also already mid-deprecation (announced
+      # end 2026-09-17), so this trades some compatibility with very old
+      # Linux installs for a runner pool that is not actively failing.
       matrix:
         include:
           - os: windows-latest
@@ -70,19 +76,13 @@ jobs:
             archive_cmd: |
               cd dist
               ditto -c -k --sequesterRsrc --keepParent SnapPaper.app "../SnapPaper-${{ github.ref_name }}-macos.zip"
-          - os: ubuntu-22.04
+          - os: ubuntu-24.04
             asset: linux
-            # Four consecutive attempts died silently at this exact step
-            # with zero log output (ruled out: disk space - freed build/
-            # and it still died; verbose tar log flood - removed -v and it
-            # still died; ubuntu-22.04 deprecation brownout - wrong dates).
-            # Default gzip (-6) is single-threaded and CPU-bound; torch/
-            # scipy's already-dense binary .so files barely compress, so it
-            # burns a lot of CPU for little size benefit. -1 (fastest,
-            # least CPU-intensive) tests whether compression load is
-            # actually the trigger. echo/free/df calls bracket the tar
-            # call so SOME diagnostic output survives even if it dies
-            # again, instead of another silent gap.
+            # Fast gzip (-1) and the bracketing echo/free/df diagnostics
+            # are left over from debugging five consecutive silent deaths
+            # on ubuntu-22.04 (see the strategy-level comment above) -
+            # harmless to keep as an early tripwire if ubuntu-24.04 ever
+            # shows similar symptoms, and gzip -1 is also just faster.
             archive_cmd: |
               cd dist
               echo "before tar: $(date)"; free -h; df -h .
@@ -105,7 +105,7 @@ jobs:
 
       # Linux only: actions/setup-python downloads a portable prebuilt
       # Python that turned out to need a newer glibc than the runner OS
-      # itself, defeating the ubuntu-22.04 pin above. Installing Python via
+      # itself, defeating the version pin above. Installing Python via
       # apt guarantees it's linked against this exact runner's own glibc.
       - name: Install Python via apt (Linux)
         if: runner.os == 'Linux'
