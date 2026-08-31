@@ -72,16 +72,22 @@ jobs:
               ditto -c -k --sequesterRsrc --keepParent SnapPaper.app "../SnapPaper-${{ github.ref_name }}-macos.zip"
           - os: ubuntu-22.04
             asset: linux
-            # No -v: the PyInstaller bundle for this app (torch/scipy/
-            # easyocr) has on the order of tens of thousands of files, and
-            # verbose tar prints one log line per file - unlike ditto/
-            # Compress-Archive on the other two platforms (both silent by
-            # default), this was flooding the log stream and is the prime
-            # suspect for three consecutive silent, log-less job deaths at
-            # exactly this step.
+            # Four consecutive attempts died silently at this exact step
+            # with zero log output (ruled out: disk space - freed build/
+            # and it still died; verbose tar log flood - removed -v and it
+            # still died; ubuntu-22.04 deprecation brownout - wrong dates).
+            # Default gzip (-6) is single-threaded and CPU-bound; torch/
+            # scipy's already-dense binary .so files barely compress, so it
+            # burns a lot of CPU for little size benefit. -1 (fastest,
+            # least CPU-intensive) tests whether compression load is
+            # actually the trigger. echo/free/df calls bracket the tar
+            # call so SOME diagnostic output survives even if it dies
+            # again, instead of another silent gap.
             archive_cmd: |
               cd dist
-              tar -czf "../SnapPaper-${{ github.ref_name }}-linux.tar.gz" SnapPaper
+              echo "before tar: $(date)"; free -h; df -h .
+              tar -c --use-compress-program="gzip -1" -f "../SnapPaper-${{ github.ref_name }}-linux.tar.gz" SnapPaper
+              echo "after tar: $(date)"; free -h; df -h .
     runs-on: ${{ matrix.os }}
     # Safety net: if a job ever silently dies again (as the Linux job did
     # three times running, with zero log output, before the verbose tar fix
