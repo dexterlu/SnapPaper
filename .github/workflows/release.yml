@@ -7,7 +7,46 @@ on:
   workflow_dispatch: {}
 
 jobs:
+  # Creates the (empty) draft release before the matrix jobs run, so each
+  # platform job can attach its own asset directly with `gh release upload`
+  # instead of going through actions/upload-artifact + a separate download
+  # step. This matters because Actions artifact storage is a small quota
+  # separate from (and much stricter than) GitHub Release asset storage -
+  # once the OCR feature made each platform's build ~900MB, 3 platforms per
+  # release routinely exceeded the artifact quota outright (see the v1.3.1
+  # release attempt), and worse, GitHub's quota usage is only recalculated
+  # every 6-12 hours, so deleting old artifacts didn't even unblock a retry
+  # until that window passed. Release assets aren't subject to this limit.
+  # A single job creates the release up front (instead of each matrix job
+  # racing to create it) to avoid three parallel `gh release create` calls
+  # for the same tag colliding.
+  create-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create draft release if it does not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+            echo "Release ${{ github.ref_name }} already exists - reusing it (e.g. this is a re-run)"
+          else
+            gh release create "${{ github.ref_name }}" --draft --title "${{ github.ref_name }}" --notes-file CHANGELOG.md
+          fi
+
   build:
+    needs: create-release
+    # create-release only runs on a real tag push - on workflow_dispatch
+    # (manual dry runs, no tag) it's skipped by its own `if`, and this job
+    # must still proceed in that case rather than being skipped too, which
+    # is what a bare `needs:` would otherwise do by default.
+    if: always() && (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       # Linux is pinned to an older Ubuntu on purpose: glibc only guarantees
@@ -79,28 +118,21 @@ jobs:
         shell: bash
         run: ${{ matrix.archive_cmd }}
 
-      - uses: actions/upload-artifact@v4
+      # Manual workflow_dispatch dry runs have no tag/release to attach to,
+      # so they still go through the (short-lived) Actions artifact path -
+      # short retention so dry-run test builds don't pile up and cause the
+      # exact quota problem this change exists to avoid.
+      - name: Upload artifact (dry run only)
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
         with:
           name: SnapPaper-${{ matrix.asset }}
           path: SnapPaper-*
+          retention-days: 1
 
-  release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: artifacts/*
-          body_path: CHANGELOG.md
-          draft: true
+      - name: Upload release asset (tag push only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh release upload "${{ github.ref_name }}" SnapPaper-* --clobber
