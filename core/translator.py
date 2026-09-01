@@ -15,6 +15,9 @@ class TranslationEngine:
     GOOGLE_FREE = "google_free"
     MYMEMORY = "mymemory"
     BING_FREE = "bing_free"
+    GOOGLE_ALT = "google_alt"
+    LINGVA = "lingva"
+    LIBRETRANSLATE = "libretranslate"
 
 class MultiEngineTranslator:
     """
@@ -24,6 +27,13 @@ class MultiEngineTranslator:
 
     USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
+    # Public, community-run instances - no API key, but also no uptime
+    # guarantee since they're run by volunteers rather than the underlying
+    # provider (Google/Argos). If one goes offline permanently, swap the URL
+    # here rather than touching the call sites.
+    LINGVA_BASE_URL = "https://lingva.ml"
+    LIBRETRANSLATE_URL = "https://translate.argosopentech.com/translate"
+
     # These free endpoints rate-limit by IP with an HTTP 429, not a documented
     # quota - once one starts 429ing, every request against it fails until the
     # limit window clears. Retrying it on every single translate() call just
@@ -32,6 +42,15 @@ class MultiEngineTranslator:
     # Keyed by engine name -> monotonic timestamp when it's safe to retry.
     _cooldown_until = {}
     RATE_LIMIT_COOLDOWN_SECONDS = 300
+    # Public community-run instances (Lingva, LibreTranslate mirrors) can be
+    # offline for hours/days at a time rather than just rate-limiting, and
+    # unlike a 429 that failure doesn't self-report a retry window. Without
+    # this, a dead instance gets retried - and its own connect/read timeout
+    # paid - on every single translate() call, which is worse than not
+    # having it in the fallback chain at all. Shorter than the 429 cooldown
+    # since a transient outage (server restart) recovers faster than an
+    # IP-level rate limit does.
+    FAILURE_COOLDOWN_SECONDS = 60
 
     @classmethod
     def detect_language(cls, text: str) -> Tuple[str, str]:
@@ -75,9 +94,9 @@ class MultiEngineTranslator:
         return time.monotonic() < cls._cooldown_until.get(engine, 0)
 
     @classmethod
-    def _start_cooldown(cls, engine: str):
-        cls._cooldown_until[engine] = time.monotonic() + cls.RATE_LIMIT_COOLDOWN_SECONDS
-        logger.warning(f"Engine '{engine}' rate-limited (429) - skipping it for {cls.RATE_LIMIT_COOLDOWN_SECONDS}s")
+    def _start_cooldown(cls, engine: str, seconds: float, reason: str):
+        cls._cooldown_until[engine] = time.monotonic() + seconds
+        logger.warning(f"Engine '{engine}' {reason} - skipping it for {seconds:.0f}s")
 
     @classmethod
     def translate(cls, text: str, src_lang: str = "auto", tgt_lang: str = "auto", engine: str = TranslationEngine.GOOGLE_FREE) -> Tuple[str, str, str]:
@@ -93,9 +112,18 @@ class MultiEngineTranslator:
         actual_src = auto_src if src_lang == "auto" else src_lang
         actual_tgt = auto_tgt if tgt_lang == "auto" else tgt_lang
 
-        # Order of engines to try
+        # Order of engines to try. GOOGLE_ALT and LINGVA both ultimately serve
+        # Google's translation data too, but through separate domains/servers
+        # with their own rate-limit buckets, so they're worth trying before
+        # falling back to the lower-quality, independent engines.
         engines_to_try = [engine]
-        all_engines = [TranslationEngine.GOOGLE_FREE, TranslationEngine.MYMEMORY]
+        all_engines = [
+            TranslationEngine.GOOGLE_FREE,
+            TranslationEngine.GOOGLE_ALT,
+            TranslationEngine.LINGVA,
+            TranslationEngine.MYMEMORY,
+            TranslationEngine.LIBRETRANSLATE,
+        ]
         for e in all_engines:
             if e not in engines_to_try:
                 engines_to_try.append(e)
@@ -116,8 +144,14 @@ class MultiEngineTranslator:
             try:
                 if eng == TranslationEngine.GOOGLE_FREE:
                     result = cls._translate_google_free(text, actual_src, actual_tgt)
+                elif eng == TranslationEngine.GOOGLE_ALT:
+                    result = cls._translate_google_alt(text, actual_src, actual_tgt)
+                elif eng == TranslationEngine.LINGVA:
+                    result = cls._translate_lingva(text, actual_src, actual_tgt)
                 elif eng == TranslationEngine.MYMEMORY:
                     result = cls._translate_mymemory(text, actual_src, actual_tgt)
+                elif eng == TranslationEngine.LIBRETRANSLATE:
+                    result = cls._translate_libretranslate(text, actual_src, actual_tgt)
                 else:
                     result = cls._translate_google_free(text, actual_src, actual_tgt)
 
@@ -126,7 +160,9 @@ class MultiEngineTranslator:
             except Exception as ex:
                 last_error = str(ex)
                 if isinstance(ex, urllib.error.HTTPError) and ex.code == 429:
-                    cls._start_cooldown(eng)
+                    cls._start_cooldown(eng, cls.RATE_LIMIT_COOLDOWN_SECONDS, "rate-limited (429)")
+                else:
+                    cls._start_cooldown(eng, cls.FAILURE_COOLDOWN_SECONDS, f"failed ({ex})")
                 logger.warning(f"Engine '{eng}' failed: {ex}. Trying next engine...")
 
         return f"[Translation Error: {last_error or 'All free engines failed'}]", actual_src, engine
@@ -146,6 +182,74 @@ class MultiEngineTranslator:
             # Combine chunked sentence translations
             translated = "".join([item[0] for item in data[0] if item and item[0]])
             return translated
+
+    @classmethod
+    def _translate_google_alt(cls, text: str, src: str, tgt: str) -> str:
+        """Calls the same Google Translate data through the Chrome-extension
+        endpoint (clients5.google.com) instead of translate.googleapis.com -
+        a different domain/server pool, so it's rate-limited separately from
+        GOOGLE_FREE even though it returns the same translation quality."""
+        url = (
+            f"https://clients5.google.com/translate_a/t?"
+            f"client=dict-chrome-ex&sl={urllib.parse.quote(src)}&tl={urllib.parse.quote(tgt)}"
+            f"&q={urllib.parse.quote(text)}"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
+        with urlopen(req, timeout=8) as response:
+            data = json.loads(response.read().decode('utf-8'))
+            # This endpoint replies with either a plain string, or a list of
+            # per-sentence chunks - normalize both shapes to one string.
+            first = data[0] if isinstance(data, list) and data else data
+            if isinstance(first, list):
+                return "".join(chunk for chunk in first if isinstance(chunk, str))
+            if isinstance(first, str):
+                return first
+            raise ValueError(f"Unexpected google_alt response shape: {str(data)[:200]}")
+
+    @classmethod
+    def _translate_lingva(cls, text: str, src: str, tgt: str) -> str:
+        """Calls a public Lingva Translate instance - an open-source,
+        ad-free front end that proxies Google Translate through its own
+        servers, so it draws from a separate rate-limit bucket than calling
+        Google directly."""
+        src_code = "auto" if src == "auto" else src
+        url = f"{cls.LINGVA_BASE_URL}/api/v1/{urllib.parse.quote(src_code, safe='')}/{urllib.parse.quote(tgt, safe='')}/{urllib.parse.quote(text, safe='')}"
+        req = urllib.request.Request(url, headers={"User-Agent": cls.USER_AGENT})
+        with urlopen(req, timeout=8) as response:
+            data = json.loads(response.read().decode('utf-8'))
+            if "translation" not in data:
+                raise ValueError("Invalid Lingva response format")
+            return data["translation"]
+
+    # LibreTranslate's underlying Argos models only know a bare "zh", not the
+    # Simplified/Traditional split this app otherwise uses for Google/MyMemory.
+    _LIBRETRANSLATE_LANG_MAP = {"zh-cn": "zh", "zh-tw": "zh"}
+
+    @classmethod
+    def _translate_libretranslate(cls, text: str, src: str, tgt: str) -> str:
+        """Calls a public LibreTranslate community instance - the only
+        engine in the fallback chain that isn't ultimately backed by
+        Google's translation data, so it stays usable if Google-derived
+        engines are all rate-limited at once."""
+        src_code = "auto" if src == "auto" else cls._LIBRETRANSLATE_LANG_MAP.get(src.lower(), src)
+        tgt_code = cls._LIBRETRANSLATE_LANG_MAP.get(tgt.lower(), tgt)
+
+        payload = json.dumps({
+            "q": text,
+            "source": src_code,
+            "target": tgt_code,
+            "format": "text",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            cls.LIBRETRANSLATE_URL,
+            data=payload,
+            headers={"User-Agent": cls.USER_AGENT, "Content-Type": "application/json"},
+        )
+        with urlopen(req, timeout=10) as response:
+            data = json.loads(response.read().decode('utf-8'))
+            if "translatedText" not in data:
+                raise ValueError(f"Invalid LibreTranslate response format: {data}")
+            return data["translatedText"]
 
     @classmethod
     def fetch_bilingual_dictionary(cls, word: str, target_lang: str = "zh-TW") -> list:

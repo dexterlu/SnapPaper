@@ -413,7 +413,10 @@ class MainWindow(QMainWindow):
             return
         engine_labels = {
             TranslationEngine.GOOGLE_FREE: "Google 翻譯",
+            TranslationEngine.GOOGLE_ALT: "Google 翻譯（備援端點）",
+            TranslationEngine.LINGVA: "Lingva Translate",
             TranslationEngine.MYMEMORY: "MyMemory",
+            TranslationEngine.LIBRETRANSLATE: "LibreTranslate",
             TranslationEngine.BING_FREE: "Bing 翻譯",
         }
         self.trans_text_edit.setStyleSheet("")

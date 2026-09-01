@@ -55,7 +55,10 @@ class SettingsDialog(QDialog):
 
         self.combo_engine = QComboBox()
         self.combo_engine.addItem("Google Translate (Free 免費引擎)", "google_free")
+        self.combo_engine.addItem("Google Translate 備援端點 (Free 免費引擎)", "google_alt")
+        self.combo_engine.addItem("Lingva Translate (Free 免費引擎)", "lingva")
         self.combo_engine.addItem("MyMemory (Free 免費引擎)", "mymemory")
+        self.combo_engine.addItem("LibreTranslate (Free 免費引擎)", "libretranslate")
         
         current_engine = self.settings_mgr.get("translation_engine", "google_free")
         index = self.combo_engine.findData(current_engine)
