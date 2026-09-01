@@ -335,7 +335,7 @@ class MainWindow(QMainWindow):
 
     def handle_copied_image(self, image: QImage):
         """Called when a new image is detected on clipboard (e.g. a PDF/document screenshot)."""
-        if not self.settings_mgr.get("auto_ocr", True):
+        if not self.settings_mgr.get("auto_ocr", False):
             return
 
         buffer = QBuffer()

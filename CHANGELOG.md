@@ -18,7 +18,7 @@ All notable changes to SnapPaper will be documented in this file.
 
 ### Added
 
-- **Image OCR + auto-translate**: copying an image to the clipboard (e.g. a screenshot of a scanned PDF or a document you can't select text from) now runs on-device text recognition before translating it, using EasyOCR with both Traditional and Simplified Chinese models. Both models run on every image and whichever result has higher confidence is kept, since running the wrong Chinese variant reliably produces garbled text - a low-confidence result is flagged in the status bar instead of being shown as if it were reliable. A new "複製圖片時自動辨識文字" setting (on by default) lets this be turned off. The translation pane shows a dimmed "辨識翻譯中…" status while OCR and translation are running, and a first-run notice while the OCR model weights (~300MB) download the first time the feature is used.
+- **Image OCR + auto-translate**: copying an image to the clipboard (e.g. a screenshot of a scanned PDF or a document you can't select text from) now runs on-device text recognition before translating it, using EasyOCR with both Traditional and Simplified Chinese models. Both models run on every image and whichever result has higher confidence is kept, since running the wrong Chinese variant reliably produces garbled text - a low-confidence result is flagged in the status bar instead of being shown as if it were reliable. A "複製圖片時自動辨識文字" setting (off by default) lets this be toggled on. The translation pane shows a dimmed "辨識翻譯中…" status while OCR and translation are running, and a first-run notice while the OCR model weights (~300MB) download the first time the feature is used.
 
 ### Fixed
 

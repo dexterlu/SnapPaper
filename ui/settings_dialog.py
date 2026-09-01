@@ -41,7 +41,7 @@ class SettingsDialog(QDialog):
             "注意：macOS 預設的 Cmd+Shift+3/4 是存成檔案，不會進剪貼簿\n"
             "要截圖後直接觸發辨識，請用 Cmd+Ctrl+Shift+3/4（複製到剪貼簿）"
         )
-        self.cb_auto_ocr.setChecked(self.settings_mgr.get("auto_ocr", True))
+        self.cb_auto_ocr.setChecked(self.settings_mgr.get("auto_ocr", False))
 
         gen_layout.addWidget(self.cb_auto_trans)
         gen_layout.addWidget(self.cb_optimize)
