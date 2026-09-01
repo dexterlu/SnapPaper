@@ -16,8 +16,16 @@ class ClipboardListener(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.clipboard = QApplication.clipboard()
-        self.last_text = ""
-        self.last_image = QImage()
+        # Initialize with whatever is already on the clipboard when the app starts,
+        # so launching the app doesn't immediately fire an unwanted translation/OCR
+        # request for pre-existing clipboard content.
+        if self.clipboard.mimeData().hasImage():
+            image = self.clipboard.image()
+            self.last_image = image if not image.isNull() else QImage()
+            self.last_text = ""
+        else:
+            self.last_text = self.clipboard.text().strip()
+            self.last_image = QImage()
         self.ignore_next = False
         self.enabled = True
 
