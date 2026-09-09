@@ -1,9 +1,12 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - "v*"
+  # Tag pushes no longer auto-trigger this (GitHub Free plan - avoid
+  # burning Actions minutes on every tag push). To cut a real release,
+  # manually run this workflow against the tag ref instead: Actions tab ->
+  # Run workflow -> pick the tag, or `gh workflow run release.yml --ref
+  # vX.Y.Z` - github.ref still resolves to refs/tags/vX.Y.Z in that case,
+  # so create-release/upload still behave exactly as on a tag push.
   workflow_dispatch:
     inputs:
       include_linux:
