@@ -395,7 +395,7 @@ python3 app.py</code></pre>
 
     <section id="workflow">
       <h2>核心工作流程</h2>
-      <p class="section-lede">整個「複製即翻」的機制都在背景執行緒運作，不會卡住視窗。</p>
+      <p class="section-lede">整個「複製即翻」的機制都在背景執行緒運作，不會卡住視窗。詳細架構圖請參見 <a href="operation-and-translation-flow.html" target="_blank" style="font-weight: 600;">📊 操作與翻譯完整架構流程圖</a>。</p>
 
       <figure class="mockup-frame">
         <svg viewBox="0 0 860 300" role="img" aria-label="複製文字後，ClipboardListener 偵測到變化，交給 TextOptimizer 整理斷行，接著一定會送進翻譯引擎；若同時是單字且開啟自動查字典，會並行觸發字典查詢，兩條路徑都在背景執行緒執行。">
