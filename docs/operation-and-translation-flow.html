@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SnapPaper 操作與翻譯完整流程架構圖</title>
+  <title>SnapPaper 操作與翻譯流程</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    
+
     :root {
       --color-paper: #FBF6EE;
       --color-paper-2: #F4EADA;
@@ -19,15 +19,12 @@
       --color-rule: rgba(58, 46, 34, 0.12);
       --color-rule-solid: #D9C5A2;
       --color-accent: #C1793A;
-      --color-accent-tint: rgba(193, 121, 58, 0.08);
-      --color-accent-tint-strong: rgba(193, 121, 58, 0.15);
+      --color-accent-tint: rgba(193, 121, 58, 0.10);
       --color-link: #B97C86;
       --color-card-bg: #FFFFFF;
       --font-sans: 'Geist', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif TC', Georgia, serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace;
-      --shadow-sm: 0 1px 3px rgba(58, 46, 34, 0.05);
-      --shadow-md: 0 4px 16px rgba(58, 46, 34, 0.06);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -40,12 +37,9 @@
         --color-rule: rgba(232, 223, 211, 0.12);
         --color-rule-solid: #574C44;
         --color-accent: #E0A458;
-        --color-accent-tint: rgba(224, 164, 88, 0.10);
-        --color-accent-tint-strong: rgba(224, 164, 88, 0.20);
+        --color-accent-tint: rgba(224, 164, 88, 0.12);
         --color-link: #D99AA0;
         --color-card-bg: #1F1B18;
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
-        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
       }
     }
 
@@ -59,14 +53,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1200px; margin: 0 auto; }
 
-    .header {
-      margin-bottom: 2rem;
-    }
+    .header { margin-bottom: 2rem; }
 
     .header-eyebrow {
       font-family: var(--font-mono);
@@ -103,7 +92,7 @@
     .subtitle {
       font-size: 1.05rem;
       color: var(--color-muted);
-      max-width: 76ch;
+      max-width: 78ch;
       line-height: 1.65;
     }
 
@@ -112,30 +101,15 @@
       border: 1px solid var(--color-rule);
       border-radius: 10px;
       padding: 1.5rem;
-      box-shadow: var(--shadow-md);
       overflow-x: auto;
       margin-bottom: 2.5rem;
     }
 
-    svg {
-      display: block;
-      width: 100%;
-      min-width: 1120px;
-      height: auto;
-    }
+    svg { display: block; width: 100%; min-width: 860px; height: auto; }
 
-    /* SVG Editorial Typography */
-    .svg-title { font-family: var(--font-sans); font-size: 13px; font-weight: 600; fill: var(--color-ink); }
-    .svg-sub { font-family: var(--font-sans); font-size: 11px; fill: var(--color-muted); }
-    .svg-mono { font-family: var(--font-mono); font-size: 10px; fill: var(--color-muted); }
-    .svg-tag { font-family: var(--font-mono); font-size: 9px; font-weight: 500; letter-spacing: 0.08em; fill: var(--color-accent); }
-    .svg-step-num { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--color-accent); }
-    .svg-step-title { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; fill: var(--color-muted); text-transform: uppercase; }
-
-    /* Highlights & Explanation Cards */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 1.25rem;
       margin-top: 1rem;
     }
@@ -145,7 +119,6 @@
       border: 1px solid var(--color-rule);
       border-radius: 8px;
       padding: 1.25rem 1.4rem;
-      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
     }
@@ -170,11 +143,7 @@
       border: 1px solid rgba(193, 121, 58, 0.2);
     }
 
-    .card h3 {
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: var(--color-ink);
-    }
+    .card h3 { font-size: 0.98rem; font-weight: 600; color: var(--color-ink); }
 
     .card p {
       font-size: 0.88rem;
@@ -183,17 +152,9 @@
       margin-bottom: 0.75rem;
     }
 
-    .card ul {
-      list-style: none;
-      font-size: 0.84rem;
-      color: var(--color-muted);
-    }
+    .card ul { list-style: none; font-size: 0.84rem; color: var(--color-muted); }
 
-    .card li {
-      position: relative;
-      padding-left: 1.1rem;
-      margin-bottom: 0.4rem;
-    }
+    .card li { position: relative; padding-left: 1.1rem; margin-bottom: 0.4rem; }
 
     .card li::before {
       content: "•";
@@ -226,216 +187,170 @@
       gap: 0.75rem;
     }
 
-    .footer a {
-      color: var(--color-accent);
-      text-decoration: none;
-    }
+    .footer a { color: var(--color-accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
 
-    .footer a:hover {
-      text-decoration: underline;
-    }
+    .svg-title { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: var(--color-ink); }
+    .svg-sub   { font-family: var(--font-sans); font-size: 10px; fill: var(--color-muted); }
+    .svg-mono  { font-family: var(--font-mono); font-size: 9px; fill: var(--color-soft); }
+    .svg-tag   { font-family: var(--font-mono); font-size: 7px; font-weight: 600; letter-spacing: 0.06em; }
+    .svg-label { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.04em; fill: var(--color-muted); }
+    .svg-eyebrow { font-family: var(--font-mono); font-size: 8px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; fill: var(--color-muted); }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="header">
-      <div class="header-eyebrow">SnapPaper Architecture · Data & Execution Flow</div>
-      <h1>SnapPaper 操作與翻譯完整流程架構圖</h1>
+      <div class="header-eyebrow">SnapPaper Architecture · Operation &amp; Translation Flow</div>
+      <h1>SnapPaper 操作與翻譯流程</h1>
       <p class="subtitle">
-        從終端使用者複製文字觸發開始，依序解析剪貼簿 300ms 輪詢與防自鎖機制、PDF 斷句與連字號修復、多免費引擎故障轉移 (Failover)、並行單字英漢字典查詢，至 PyQt6 主線程雙呈現視窗的完整生命週期。
+        從剪貼簿變更偵測開始，依內容類型分流至 OCR 影像辨識或 PDF 段落修復，統一交給多引擎翻譯（含故障轉移與冷卻），單字則並行查詢字典，最終於主視窗或懸浮窗呈現，並透過防迴圈機制避免結果回寫時重複觸發。
       </p>
     </header>
 
     <div class="diagram-frame">
-      <svg viewBox="0 0 1160 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SnapPaper 核心操作與翻譯流程架構圖">
+      <svg viewBox="0 0 900 1008" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="opflow-title opflow-desc">
+        <title id="opflow-title">SnapPaper 操作與翻譯流程</title>
+        <desc id="opflow-desc">流程圖顯示剪貼簿變更偵測後，依圖片或文字分流至 OCR 辨識或文字排版修復，接著統一進入多引擎翻譯，若為單字則並行查詢字典，最終於主視窗或懸浮窗呈現結果，並以防迴圈機制避免回寫剪貼簿時重複觸發。</desc>
         <defs>
-          <!-- Grid background pattern -->
-          <pattern id="dot-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="var(--color-rule-solid)" opacity="0.35" />
-          </pattern>
-
-          <!-- Standard Arrow Marker -->
-          <marker id="arrow-default" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
             <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)" />
           </marker>
-
-          <!-- Accent / Focal Arrow Marker -->
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
             <polygon points="0 0, 8 3, 0 6" fill="var(--color-accent)" />
           </marker>
-
-          <!-- Thread Signal Marker -->
-          <marker id="arrow-signal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
             <polygon points="0 0, 8 3, 0 6" fill="var(--color-link)" />
           </marker>
         </defs>
 
-        <!-- Canvas Background -->
-        <rect width="1160" height="520" fill="var(--color-paper)" rx="8" />
-        <rect width="1160" height="520" fill="url(#dot-pattern)" rx="8" />
+        <rect width="900" height="1008" fill="var(--color-paper)" />
 
-        <!-- ================= STAGE HEADERS ================= -->
-        <!-- Stage 1 -->
-        <g transform="translate(36, 24)">
-          <text class="svg-step-num" x="0" y="16">01</text>
-          <text class="svg-step-title" x="24" y="16">來源觸發 · CAPTURE</text>
-          <line x1="0" y1="26" x2="164" y2="26" stroke="var(--color-rule-solid)" stroke-width="1" />
-        </g>
+        <!-- ================= ARROWS (drawn before nodes) ================= -->
 
-        <!-- Stage 2 -->
-        <g transform="translate(224, 24)">
-          <text class="svg-step-num" x="0" y="16">02</text>
-          <text class="svg-step-title" x="24" y="16">剪貼簿監聽 · LISTENER</text>
-          <line x1="0" y1="26" x2="164" y2="26" stroke="var(--color-rule-solid)" stroke-width="1" />
-        </g>
+        <!-- START -> D1 -->
+        <line x1="440" y1="68" x2="440" y2="128" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
 
-        <!-- Stage 3 -->
-        <g transform="translate(412, 24)">
-          <text class="svg-step-num" x="0" y="16">03</text>
-          <text class="svg-step-title" x="24" y="16">段落修復 · OPTIMIZE</text>
-          <line x1="0" y1="26" x2="164" y2="26" stroke="var(--color-rule-solid)" stroke-width="1" />
-        </g>
+        <!-- D1 -image-> OCR -->
+        <path d="M 352,176 H 208 Q 200,176 200,184 V 304" fill="none" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
+        <rect x="256" y="156" width="40" height="14" rx="2" fill="var(--color-paper)" />
+        <text class="svg-label" x="276" y="166" text-anchor="middle">圖片</text>
 
-        <!-- Stage 4 -->
-        <g transform="translate(636, 24)">
-          <text class="svg-step-num" x="0" y="16">04</text>
-          <text class="svg-step-title" x="24" y="16">背景並行處理 · WORKERS</text>
-          <line x1="0" y1="26" x2="236" y2="26" stroke="var(--color-accent)" stroke-width="1.5" />
-        </g>
+        <!-- D1 -text-> OPT (direct) -->
+        <line x1="440" y1="224" x2="440" y2="440" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
+        <rect x="452" y="192" width="40" height="14" rx="2" fill="var(--color-paper)" />
+        <text class="svg-label" x="472" y="202">文字</text>
 
-        <!-- Stage 5 -->
-        <g transform="translate(920, 24)">
-          <text class="svg-step-num" x="0" y="16">05</text>
-          <text class="svg-step-title" x="24" y="16">UI 視窗呈現 · DISPLAY</text>
-          <line x1="0" y1="26" x2="204" y2="26" stroke="var(--color-rule-solid)" stroke-width="1" />
-        </g>
+        <!-- OCR -> OPT (recognized text still runs through optimize) -->
+        <path d="M 200,368 V 412 Q 200,420 208,420 H 392 Q 400,420 400,428 V 440" fill="none" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
 
-        <!-- ================= CONNECTING EDGES (Under Nodes) ================= -->
-        <!-- Edge 1 -> 2: Copy to Clipboard -->
-        <line x1="192" y1="140" x2="228" y2="140" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#arrow-default)" />
-        <rect x="186" y="116" width="48" height="16" rx="3" fill="var(--color-paper)" />
-        <text class="svg-mono" x="210" y="128" text-anchor="middle">Ctrl+C</text>
+        <!-- OPT -> D2 -->
+        <line x1="440" y1="504" x2="440" y2="560" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
 
-        <!-- Edge 2 -> 3: Listener to Optimizer -->
-        <line x1="380" y1="140" x2="416" y2="140" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#arrow-default)" />
-        <rect x="372" y="116" width="56" height="16" rx="3" fill="var(--color-paper)" />
-        <text class="svg-mono" x="400" y="128" text-anchor="middle">text_chg</text>
+        <!-- D2 -yes(single word)-> DICT -->
+        <line x1="528" y1="608" x2="600" y2="608" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
+        <rect x="546" y="588" width="36" height="14" rx="2" fill="var(--color-paper)" />
+        <text class="svg-label" x="564" y="598" text-anchor="middle">是</text>
 
-        <!-- Edge 3 -> 4A (Translator): Primary Flow -->
-        <line x1="568" y1="140" x2="636" y2="140" stroke="var(--color-accent)" stroke-width="1.6" marker-end="url(#arrow-accent)" />
-        <rect x="568" y="116" width="68" height="16" rx="3" fill="var(--color-paper)" />
-        <text class="svg-mono" x="602" y="128" fill="var(--color-accent)" text-anchor="middle">優化後段落</text>
+        <!-- D2 -no(skip dictionary)-> TRANSLATE -->
+        <line x1="440" y1="656" x2="440" y2="724" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
+        <rect x="452" y="678" width="36" height="14" rx="2" fill="var(--color-paper)" />
+        <text class="svg-label" x="470" y="688">否</text>
 
-        <!-- Edge 3 -> 4B (Dictionary): Fork Branch -->
-        <path d="M 584 140 L 584 360 L 636 360" fill="none" stroke="var(--color-muted)" stroke-width="1.2" stroke-dasharray="4,4" marker-end="url(#arrow-default)" />
-        <rect x="576" y="324" width="76" height="18" rx="3" fill="var(--color-paper)" stroke="var(--color-rule)" />
-        <text class="svg-mono" x="614" y="336" text-anchor="middle">若為單一英文詞</text>
+        <!-- DICT -> TRANSLATE (fan-in, offset attach point) -->
+        <path d="M 680,640 V 676 Q 680,684 672,684 H 508 Q 500,684 500,692 V 724" fill="none" stroke="var(--color-muted)" stroke-width="1" marker-end="url(#arrow)" />
 
-        <!-- Edge 4A -> 5A (Translator -> Main Window) -->
-        <line x1="864" y1="140" x2="924" y2="140" stroke="var(--color-link)" stroke-width="1.4" marker-end="url(#arrow-signal)" />
-        <rect x="858" y="116" width="68" height="16" rx="3" fill="var(--color-paper)" />
-        <text class="svg-mono" x="892" y="128" fill="var(--color-link)" text-anchor="middle">pyqtSignal</text>
+        <!-- TRANSLATE -> END (focal path) -->
+        <line x1="440" y1="796" x2="440" y2="856" stroke="var(--color-accent)" stroke-width="1.4" marker-end="url(#arrow-accent)" />
 
-        <!-- Edge 4A -> 5B (Translator -> Float Window) -->
-        <path d="M 888 140 L 888 280 L 924 280" fill="none" stroke="var(--color-link)" stroke-width="1.4" marker-end="url(#arrow-signal)" />
-
-        <!-- Edge 4B -> 5A/5B (Dictionary -> UI Tabs) -->
-        <path d="M 864 360 L 892 360 L 892 172 L 924 172" fill="none" stroke="var(--color-muted)" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arrow-default)" />
-        <line x1="864" y1="360" x2="924" y2="360" stroke="var(--color-muted)" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arrow-default)" />
-
-        <!-- Feedback Loop: UI Copy Back to Clipboard -->
-        <path d="M 1024 400 L 1024 456 L 304 456 L 304 200" fill="none" stroke="var(--color-soft)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-default)" />
-        <rect x="560" y="444" width="180" height="22" rx="4" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" />
-        <text class="svg-mono" x="650" y="459" text-anchor="middle" fill="var(--color-soft)">copy_internal_text() · 自鎖防迴圈</text>
+        <!-- END -> START feedback loop (write-back guard) -->
+        <path d="M 540,884 H 812 Q 820,884 820,876 V 48 Q 820,40 812,40 H 540" fill="none" stroke="var(--color-soft)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)" />
+        <rect x="612" y="48" width="196" height="14" rx="2" fill="var(--color-paper)" />
+        <text class="svg-label" x="710" y="58" text-anchor="middle">copy_internal_text() 防迴圈</text>
 
         <!-- ================= NODES ================= -->
 
-        <!-- Node 1: External Source -->
-        <g transform="translate(36, 88)">
-          <rect width="156" height="104" rx="6" fill="var(--color-card-bg)" stroke="var(--color-rule-solid)" stroke-width="1.2" stroke-dasharray="4,3" />
-          <text class="svg-tag" x="14" y="24">EXTERNAL SOURCE</text>
-          <text class="svg-title" x="14" y="46">外部文檔 / PDF</text>
-          <text class="svg-sub" x="14" y="66">瀏覽器 · 閱讀器 · IDE</text>
-          <text class="svg-mono" x="14" y="86">選取文字 ➔ 複製到剪貼簿</text>
-        </g>
+        <!-- START (oval) -->
+        <rect x="340" y="12" width="200" height="56" rx="28" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1" />
+        <text class="svg-title" x="440" y="36" text-anchor="middle">剪貼簿變更偵測</text>
+        <text class="svg-mono" x="440" y="52" text-anchor="middle">300ms 輪詢 · ignore_next 防迴圈</text>
 
-        <!-- Node 2: ClipboardListener -->
-        <g transform="translate(228, 88)">
-          <rect width="152" height="104" rx="6" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1.2" />
-          <text class="svg-tag" x="14" y="24">CORE LISTENER</text>
-          <text class="svg-title" x="14" y="46">ClipboardListener</text>
-          <text class="svg-sub" x="14" y="66">QTimer 每 300ms 輪詢</text>
-          <text class="svg-mono" x="14" y="86">ignore_next 迴圈自鎖判定</text>
-        </g>
+        <!-- D1 (diamond) -->
+        <polygon points="440,128 528,176 440,224 352,176" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1" />
+        <text class="svg-sub" x="440" y="168" text-anchor="middle" font-weight="600">剪貼簿變更</text>
+        <text class="svg-sub" x="440" y="182" text-anchor="middle">圖片或文字？</text>
 
-        <!-- Node 3: TextOptimizer -->
-        <g transform="translate(416, 88)">
-          <rect width="152" height="104" rx="6" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1.2" />
-          <text class="svg-tag" x="14" y="24">PRE-PROCESSING</text>
-          <text class="svg-title" x="14" y="46">TextOptimizer</text>
-          <text class="svg-sub" x="14" y="66">PDF 換行自動拼接</text>
-          <text class="svg-mono" x="14" y="86">連字號修復 · 中文無縫合</text>
-        </g>
+        <!-- OCR node -->
+        <rect x="120" y="304" width="160" height="64" rx="6" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1" />
+        <rect x="128" y="310" width="26" height="12" rx="2" fill="none" stroke="var(--color-ink)" stroke-opacity="0.4" stroke-width="0.8" />
+        <text class="svg-tag" x="141" y="319" text-anchor="middle" fill="var(--color-ink)" fill-opacity="0.7">IMG</text>
+        <text class="svg-title" x="200" y="326" text-anchor="middle">OCR 影像辨識</text>
+        <text class="svg-sub" x="200" y="342" text-anchor="middle">EasyOCR 雙 Reader</text>
+        <text class="svg-mono" x="200" y="358" text-anchor="middle">分辨繁簡 · 取高信心結果</text>
 
-        <!-- Node 4A: MultiEngineTranslator (FOCAL NODE) -->
-        <g transform="translate(636, 76)">
-          <!-- Focal container box with accent tint -->
-          <rect width="228" height="128" rx="8" fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1.8" />
-          <rect x="14" y="14" width="94" height="16" rx="3" fill="var(--color-accent)" />
-          <text class="svg-tag" x="20" y="26" fill="#ffffff">FOCAL · TRANSLATE</text>
-          <text class="svg-title" x="14" y="52" fill="var(--color-ink)">MultiEngineTranslator</text>
-          <text class="svg-sub" x="14" y="72">自動語言判別 (EN ⇄ ZH)</text>
-          
-          <!-- Failover Badge Box -->
-          <rect x="14" y="84" width="200" height="32" rx="4" fill="var(--color-paper)" stroke="var(--color-rule-solid)" />
-          <text class="svg-mono" x="22" y="98" fill="var(--color-ink)">Google ➔ Alt ➔ Lingva ➔ MyMem</text>
-          <text class="svg-mono" x="22" y="110" fill="var(--color-accent)">具備自動冷卻 (Cooldown) 容錯</text>
-        </g>
+        <!-- OPT node -->
+        <rect x="340" y="440" width="200" height="64" rx="6" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1" />
+        <rect x="348" y="446" width="32" height="12" rx="2" fill="none" stroke="var(--color-ink)" stroke-opacity="0.4" stroke-width="0.8" />
+        <text class="svg-tag" x="364" y="455" text-anchor="middle" fill="var(--color-ink)" fill-opacity="0.7">TEXT</text>
+        <text class="svg-title" x="440" y="462" text-anchor="middle">文字排版修復</text>
+        <text class="svg-sub" x="440" y="478" text-anchor="middle">斷字 · 換行合併 · 中文無縫接續</text>
+        <text class="svg-mono" x="440" y="494" text-anchor="middle">TextOptimizer.optimize()</text>
 
-        <!-- Node 4B: FreeDictionary (Secondary Parallel Branch) -->
-        <g transform="translate(636, 308)">
-          <rect width="228" height="104" rx="6" fill="var(--color-card-bg)" stroke="var(--color-rule-solid)" stroke-width="1.2" />
-          <text class="svg-tag" x="14" y="24">DICTIONARY WORKER</text>
-          <text class="svg-title" x="14" y="46">FreeDictionary 查詞</text>
-          <text class="svg-sub" x="14" y="66">api.dictionaryapi.dev 請求</text>
-          <text class="svg-mono" x="14" y="86">IPA 音標 · 詞性分類 · 例句</text>
-        </g>
+        <!-- D2 (diamond) -->
+        <polygon points="440,560 528,608 440,656 352,608" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1" />
+        <text class="svg-sub" x="440" y="600" text-anchor="middle" font-weight="600">是否為單一</text>
+        <text class="svg-sub" x="440" y="614" text-anchor="middle">英文單字？</text>
 
-        <!-- Node 5A: Main Window UI -->
-        <g transform="translate(928, 76)">
-          <rect width="196" height="128" rx="6" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1.2" />
-          <text class="svg-tag" x="14" y="24">MAIN THREAD UI</text>
-          <text class="svg-title" x="14" y="48">主視窗 MainWindow</text>
-          <text class="svg-sub" x="14" y="68">雙欄即時對照 · 歷史紀錄</text>
-          <text class="svg-mono" x="14" y="88">字典卡片 DictCard 展示</text>
-          <text class="svg-mono" x="14" y="106" fill="var(--color-muted)">工具列 · 托盤駐留 · 設定</text>
-        </g>
+        <!-- DICT node -->
+        <rect x="600" y="576" width="160" height="64" rx="6" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1" />
+        <rect x="608" y="582" width="30" height="12" rx="2" fill="none" stroke="var(--color-ink)" stroke-opacity="0.4" stroke-width="0.8" />
+        <text class="svg-tag" x="623" y="591" text-anchor="middle" fill="var(--color-ink)" fill-opacity="0.7">DICT</text>
+        <text class="svg-title" x="680" y="598" text-anchor="middle">字典查詢</text>
+        <text class="svg-sub" x="680" y="614" text-anchor="middle">音標 · 詞性 · 例句</text>
+        <text class="svg-mono" x="680" y="630" text-anchor="middle">api.dictionaryapi.dev</text>
 
-        <!-- Node 5B: Float Mini Window UI -->
-        <g transform="translate(928, 236)">
-          <rect width="196" height="136" rx="6" fill="var(--color-card-bg)" stroke="var(--color-accent)" stroke-width="1.2" stroke-dasharray="5,3" />
-          <text class="svg-tag" x="14" y="24" fill="var(--color-accent)">FLOATING MINI MODE</text>
-          <text class="svg-title" x="14" y="48">懸浮窗 FloatWindow</text>
-          <text class="svg-sub" x="14" y="68">半透明置頂 · 不遮擋閱讀</text>
-          <text class="svg-mono" x="14" y="88">滑鼠拖曳位置 · 快捷複製</text>
-          <text class="svg-mono" x="14" y="106" fill="var(--color-accent)">論文 PDF 沉浸閱讀最佳化</text>
-        </g>
+        <!-- TRANSLATE (focal) -->
+        <rect x="332" y="724" width="216" height="72" rx="8" fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1.6" />
+        <rect x="340" y="730" width="36" height="12" rx="2" fill="var(--color-accent)" />
+        <text class="svg-tag" x="358" y="739" text-anchor="middle" fill="#ffffff">FOCAL</text>
+        <text class="svg-title" x="440" y="748" text-anchor="middle">多引擎翻譯</text>
+        <text class="svg-sub" x="440" y="764" text-anchor="middle">5 引擎故障轉移 + 冷卻退避</text>
+        <text class="svg-mono" x="440" y="784" text-anchor="middle">Google→Alt→Lingva→MyMemory→Libre</text>
 
-        <!-- Worker Thread Boundary Label -->
-        <g transform="translate(636, 436)">
-          <rect width="228" height="24" rx="4" fill="var(--color-accent-tint-strong)" />
-          <text class="svg-mono" x="114" y="452" text-anchor="middle" fill="var(--color-accent)">獨立 Background Threads 執行</text>
-        </g>
+        <!-- END (oval) -->
+        <rect x="340" y="856" width="200" height="56" rx="28" fill="var(--color-card-bg)" stroke="var(--color-ink)" stroke-width="1" />
+        <text class="svg-title" x="440" y="880" text-anchor="middle">呈現翻譯結果</text>
+        <text class="svg-mono" x="440" y="896" text-anchor="middle">MainWindow / FloatWindow</text>
 
-        <g transform="translate(928, 436)">
-          <rect width="196" height="24" rx="4" fill="var(--color-paper-2)" stroke="var(--color-rule)" />
-          <text class="svg-mono" x="98" y="452" text-anchor="middle" fill="var(--color-muted)">PyQt6 GUI Main Thread</text>
-        </g>
+        <!-- ================= LEGEND ================= -->
+        <line x1="30" y1="936" x2="870" y2="936" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text class="svg-eyebrow" x="30" y="928">LEGEND</text>
 
+        <!-- Row 1: shapes -->
+        <rect x="110" y="950" width="20" height="10" rx="5" fill="none" stroke="var(--color-ink)" stroke-width="1" />
+        <text class="svg-label" x="138" y="959">開始 / 結束</text>
+
+        <polygon points="260,950 270,955 260,960 250,955" fill="none" stroke="var(--color-ink)" stroke-width="1" />
+        <text class="svg-label" x="278" y="959">判斷分支</text>
+
+        <rect x="410" y="950" width="18" height="10" rx="2" fill="none" stroke="var(--color-ink)" stroke-width="1" />
+        <text class="svg-label" x="436" y="959">處理步驟</text>
+
+        <rect x="558" y="950" width="18" height="10" rx="2" fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1.4" />
+        <text class="svg-label" x="584" y="959">焦點路徑（翻譯）</text>
+
+        <!-- Row 2: flow styles -->
+        <line x1="110" y1="984" x2="132" y2="984" stroke="var(--color-accent)" stroke-width="1.4" />
+        <text class="svg-label" x="140" y="988">核心翻譯路徑</text>
+
+        <line x1="270" y1="984" x2="292" y2="984" stroke="var(--color-soft)" stroke-width="1" stroke-dasharray="4,3" />
+        <text class="svg-label" x="300" y="988">防迴圈回寫</text>
+
+        <line x1="440" y1="984" x2="462" y2="984" stroke="var(--color-muted)" stroke-width="1" />
+        <text class="svg-label" x="470" y="988">一般資料流</text>
       </svg>
     </div>
 
-    <!-- Editorial Explanation Cards -->
     <section class="cards-grid">
       <div class="card">
         <div class="card-header">
@@ -446,53 +361,68 @@
           為解決 macOS 背景模式下 Qt 原生 <code>dataChanged</code> 訊號經常卡滯的問題，SnapPaper 採用 <code>QTimer</code> 進行 <strong>300ms 週期性輪詢</strong>。
         </p>
         <ul>
-          <li><strong>自鎖保護 (Self-Trigger Lock)：</strong>當使用者於 App 內點擊「複製翻譯結果」時，觸發 <code>copy_internal_text()</code>，提前標記 <code>ignore_next = True</code>，徹底防止無限重覆翻譯迴圈。</li>
-          <li><strong>重複過濾 (Deduplication)：</strong>比對 <code>last_text</code>，若剪貼簿內容未改變則不產生冗餘處理。</li>
+          <li><strong>自鎖保護：</strong>App 內點擊「複製翻譯結果」時觸發 <code>copy_internal_text()</code>，提前標記 <code>ignore_next = True</code>，避免無限重覆翻譯迴圈。</li>
+          <li><strong>重複過濾：</strong>比對 <code>last_text</code>，剪貼簿內容未變則不重複處理。</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-badge">02 · 論文閱讀優化</span>
+          <span class="card-badge">02 · 影像辨識</span>
+          <h3>OCR 雙引擎辨識與合併</h3>
+        </div>
+        <p>
+          當剪貼簿收到圖片（如 PDF 截圖）且已啟用自動 OCR，<code>ImageRecognizer</code> 會接手辨識再交回一般文字流程。
+        </p>
+        <ul>
+          <li><strong>雙 Reader 策略：</strong>EasyOCR 無法在單一 Reader 中混合繁簡中文，故分別以「繁中+英」「簡中+英」各跑一次。</li>
+          <li><strong>信心值取捨：</strong>兩組結果比較平均框信心分數，錯誤語系通常趨近於零，取分數較高者。</li>
+          <li><strong>單欄假設：</strong>文字合併假設單欄由上到下、由左到右排列。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-badge">03 · 論文閱讀優化</span>
           <h3>PDF 斷行重組與連字修復</h3>
         </div>
         <p>
-          論文 PDF 複製常伴隨破碎換行與斷字符號，直接翻譯會造成嚴重語意扭曲與亂碼。
+          無論來自直接複製或 OCR 辨識，文字都會經過 <code>TextOptimizer</code> 修復排版後才送去翻譯。
         </p>
         <ul>
-          <li><strong>連字號修復 (Hyphenation Repair)：</strong>自動將 <code>hyphen-\nated</code> 或 <code>com-\nmunication</code> 辨識並縫合為正確單詞。</li>
-          <li><strong>段落自然接合：</strong>將句中因 PDF 排版硬切的換行轉為空格接續，同時保留真正的雙換行（<code>\n\n</code>）段落結構。</li>
-          <li><strong>CJK 邊界平滑：</strong>中文字元間接合時自動消除異常西文空格。</li>
+          <li><strong>連字號修復：</strong>自動將 <code>com-\nmunication</code> 這類斷字辨識並縫合為正確單詞。</li>
+          <li><strong>段落自然接合：</strong>PDF 排版硬切的換行轉為空格接續，保留真正的段落換行。</li>
+          <li><strong>CJK 邊界平滑：</strong>中文字元間接合時自動消除異常空格。</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-badge">03 · 高可用容錯</span>
+          <span class="card-badge">04 · 高可用容錯</span>
           <h3>5 階免費翻譯引擎與冷卻機制</h3>
         </div>
         <p>
-          完全免 API Key，內建多層備援引擎調度鏈，杜絕翻譯服務單點中斷。
+          完全免 API Key，內建多層備援引擎調度鏈，避免翻譯服務單點中斷。
         </p>
         <ul>
-          <li><strong>多引擎備援順序：</strong><code>GOOGLE_FREE</code> ➔ <code>GOOGLE_ALT</code> ➔ <code>LINGVA</code> ➔ <code>MYMEMORY</code> ➔ <code>LIBRETRANSLATE</code>。</li>
-          <li><strong>智慧冷卻退避：</strong>遇到 HTTP 429 速率限制時，自動將該引擎加入 300 秒冷卻；一般連線異常冷卻 60 秒，自動切換至下一可用節點。</li>
-          <li><strong>雙向自動偵測：</strong>依據 CJK 與拉丁字符比例自動識別，英翻中、中翻英無需手動切換。</li>
+          <li><strong>備援順序：</strong><code>GOOGLE_FREE</code> → <code>GOOGLE_ALT</code> → <code>LINGVA</code> → <code>MYMEMORY</code> → <code>LIBRETRANSLATE</code>。</li>
+          <li><strong>智慧冷卻：</strong>HTTP 429 時該引擎冷卻 300 秒；一般連線異常冷卻 60 秒，自動切換下一節點。</li>
+          <li><strong>雙向偵測：</strong>依 CJK／拉丁字符比例自動判斷語言，無需手動切換方向。</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-badge">04 · 並行架構</span>
+          <span class="card-badge">05 · 並行架構</span>
           <h3>單字字典查詢與非阻塞 UI</h3>
         </div>
         <p>
-          計算密集與網路請求全數分流至背景線程，保證主介面流暢無卡頓。
+          計算密集與網路請求皆分流至背景線程，確保主介面流暢無卡頓。
         </p>
         <ul>
-          <li><strong>並行雙路徑：</strong>段落走翻譯管線；若為單詞且設定開啟，並行在第二工作線程向 <code>api.dictionaryapi.dev</code> 請求音標與例句。</li>
-          <li><strong>執行緒信號隔離：</strong>背景線程僅透過 PyQt 的 <code>pyqtSignal</code> 安全拋回主線程，不直接操作任何 GUI 物件。</li>
-          <li><strong>雙視窗型態：</strong>支援全功能雙欄主視窗或半透明置頂懸浮窗（Mini Floating Mode）。</li>
+          <li><strong>並行分支：</strong>單字且設定開啟時，另開背景線程向 <code>api.dictionaryapi.dev</code> 查詢音標與例句，與翻譯同時進行。</li>
+          <li><strong>訊號隔離：</strong>背景線程僅透過 <code>pyqtSignal</code> 拋回主線程，不直接操作 GUI 物件。</li>
+          <li><strong>雙視窗型態：</strong>支援全功能主視窗或半透明置頂懸浮窗。</li>
         </ul>
       </div>
     </section>
@@ -500,7 +430,7 @@
     <footer class="footer">
       <div>SnapPaper 論文快譯通 · 系統操作與翻譯流程設計規範</div>
       <div>
-        <a href="developer-guide.html">開發者指南</a> · 
+        <a href="developer-guide.html">開發者指南</a> ·
         <a href="user-guide.html">使用者手冊</a>
       </div>
     </footer>
