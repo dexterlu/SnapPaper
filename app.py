@@ -52,7 +52,7 @@ def main():
 
     # System Tray Icon Setup
     tray_icon = QSystemTrayIcon(app_icon, app)
-    tray_icon.setToolTip("SnapPaper - 論文快譯通 (雙擊顯示主視窗)")
+    tray_icon.setToolTip("SnapPaper - 隨手譯 (雙擊顯示主視窗)")
 
     # Tray Menu
     tray_menu = QMenu()

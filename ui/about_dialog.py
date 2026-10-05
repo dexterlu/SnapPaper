@@ -48,7 +48,7 @@ class AboutDialog(QDialog):
         logo_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(logo_label)
 
-        name_label = QLabel("SnapPaper 論文快譯通")
+        name_label = QLabel("SnapPaper 隨手譯")
         name_label.setObjectName("pane_title_zh")
         name_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         name_label.setStyleSheet("font-size: 16px; font-weight: 600;")
@@ -59,7 +59,7 @@ class AboutDialog(QDialog):
         version_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(version_label)
 
-        tagline_label = QLabel("複製即翻——常駐剪貼簿的論文閱讀輔助工具")
+        tagline_label = QLabel("複製即翻——常駐剪貼簿的文件閱讀輔助工具")
         tagline_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         tagline_label.setWordWrap(True)
         # Bounds the dialog's overall width (via SetFixedSize's sizeHint

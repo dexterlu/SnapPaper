@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-SnapPaper (論文快譯通) is a cross-platform (Win11/macOS/Linux) desktop utility built with PyQt6. It watches the system clipboard, auto-translates copied text (EN<->ZH), fixes PDF copy-paste line-break artifacts, and shows dictionary/phonetics lookups for single words. There is no build system, package manager config, or test suite — it's a small, dependency-light Python app plus a static HTML/CSS/JS web preview that mirrors the same UI concept without wiring to any backend.
+SnapPaper (隨手譯) is a cross-platform (Win11/macOS/Linux) desktop utility built with PyQt6. It watches the system clipboard, auto-translates copied text (EN<->ZH), fixes PDF copy-paste line-break artifacts, and shows dictionary/phonetics lookups for single words. There is no build system, package manager config, or test suite — it's a small, dependency-light Python app plus a static HTML/CSS/JS web preview that mirrors the same UI concept without wiring to any backend.
 
 Note: the project was previously named `CopyTrans`/`cptrans`. The source tree has been cleaned of that name; if it reappears in new code or docs, it's a leftover to rename to SnapPaper (`CopyTranslator` in the docs is an unrelated third-party app, not a leftover).
 

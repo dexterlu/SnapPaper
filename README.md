@@ -1,4 +1,4 @@
-# ⚡ SnapPaper - 論文快譯通 (Cross-Platform SnapPaper)
+# ⚡ SnapPaper - 隨手譯 (Cross-Platform SnapPaper)
 
 > 專為 Win11 / macOS / Linux 設計的常駐系統剪貼簿翻譯、PDF 段落優化與英漢字典工具。
 
@@ -13,7 +13,7 @@
    - 只需在任何地方 (PDF 閱讀器、瀏覽器、Word、IDE) 複製文字，小程式自動捕捉剪貼簿並在 0.5 秒內呈現翻譯結果。
 
 2. **PDF 段落斷行優化 (PDF Line-Break Optimizer)**：
-   - 解決論文 PDF 複製文字時常見的**非預期換行、斷句碎片、連字號 (`hyphen-\nated`)** 造成的翻譯亂碼問題。
+   - 解決 PDF 複製文字時常見的**非預期換行、斷句碎片、連字號 (`hyphen-\nated`)** 造成的翻譯亂碼問題。
    - 自動將句中斷行合併為完整段落，還原自然閱讀語感。
 
 3. **免費雙翻譯引擎 (Free Translation Engines)**：

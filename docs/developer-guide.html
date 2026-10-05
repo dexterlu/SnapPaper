@@ -469,7 +469,7 @@ python3 app.py</code></pre>
 
       <h3 id="detect" class="feature-title">雙向語言偵測</h3>
       <p>複製英文自動翻成繁體中文，複製中文自動翻成英文；複製日文或韓文則會翻成中文（單向，不會反向翻回日文／韓文）。判斷方式不是猜整句「主要語言」，而是先看有沒有平假名／片假名（判定日文）或諺文（判定韓文），沒有的話才用中英文字比例判斷——因為日文句子裡的漢字很容易被誤認成中文。</p>
-      <div class="callout">純漢字、完全沒有假名的日文句子（少見，但論文標題偶爾會有）目前仍會被誤判成中文，這是已知的限制，之後有需要再處理。</div>
+      <div class="callout">純漢字、完全沒有假名的日文句子（少見，但文章標題偶爾會有）目前仍會被誤判成中文，這是已知的限制，之後有需要再處理。</div>
 
       <h3 id="linebreak" class="feature-title">PDF 段落斷行優化</h3>
       <p>從 PDF 複製出來的文字常常在句子中間就換行、把 <span class="mono">communication</span> 斷成 <span class="mono">com-</span> 換行 <span class="mono">munication</span>。SnapPaper 會自動合併這些斷行、接回連字號拆開的單字，中文與日韓文則直接無縫拼接（不加空白），盡量還原成一段可以正常閱讀、正常翻譯的文字。這項行為可以在設定裡關閉。</p>
@@ -653,7 +653,7 @@ python3 app.py</code></pre>
     </section>
 
     <footer class="page-footer">
-      <span>SnapPaper（論文快譯通）· 依 core/、ui/ 原始碼行為撰寫，如介面調整請同步更新本手冊</span>
+      <span>SnapPaper（隨手譯）· 依 core/、ui/ 原始碼行為撰寫，如介面調整請同步更新本手冊</span>
       <span>docs/developer-guide.html</span>
     </footer>
   </main>
