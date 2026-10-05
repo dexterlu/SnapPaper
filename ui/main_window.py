@@ -33,8 +33,8 @@ class MainWindow(QMainWindow):
     # Threading signals
     translation_finished = pyqtSignal(str, str, str, str) # (orig_text, trans_text, src_lang, engine)
     dict_finished = pyqtSignal(dict, str) # (dict_data, word)
-    ocr_finished = pyqtSignal(str, float) # (recognized_text, confidence)
-    ocr_error = pyqtSignal(str) # (error_message)
+    ocr_finished = pyqtSignal(int, str, float) # (request_id, recognized_text, confidence)
+    ocr_error = pyqtSignal(int, str) # (request_id, error_message)
 
     def __init__(self):
         super().__init__()
@@ -44,7 +44,12 @@ class MainWindow(QMainWindow):
         self.image_recognizer = ImageRecognizer()
 
         self.history = []
+        # Background results can land out of order (e.g. a slow lookup for an
+        # earlier word finishing after a later one), so each handler drops
+        # anything that isn't the most recent request of its kind.
         self._pending_translation_text = ""
+        self._pending_dict_word = ""
+        self._ocr_request_id = 0
 
         # Connect signals
         self.translation_finished.connect(self._on_translation_finished)
@@ -293,6 +298,11 @@ class MainWindow(QMainWindow):
         if not self.cb_auto_translate.isChecked() or not text:
             return
 
+        # Newer clipboard text supersedes any OCR still running on an older
+        # image, and any dictionary lookup for a previously copied word.
+        self._ocr_request_id += 1
+        self._pending_dict_word = ""
+
         # Optimize line breaks if enabled
         should_optimize = self.settings_mgr.get("optimize_line_breaks", True)
         cleaned_text = TextOptimizer.optimize(text, enable_line_break_optimization=should_optimize)
@@ -327,6 +337,8 @@ class MainWindow(QMainWindow):
 
     def start_dict_lookup(self, word: str):
         """Runs dictionary lookup in a background thread."""
+        self._pending_dict_word = word
+
         def worker():
             dict_data = FreeDictionary.lookup(word)
             self.dict_finished.emit(dict_data or {}, word)
@@ -374,6 +386,9 @@ class MainWindow(QMainWindow):
 
     def start_ocr(self, image_bytes: bytes):
         """Runs OCR (EasyOCR, lazy-loaded on first call) in a background thread."""
+        self._ocr_request_id += 1
+        request_id = self._ocr_request_id
+
         def worker():
             try:
                 result = self.image_recognizer.recognize(image_bytes)
@@ -382,18 +397,22 @@ class MainWindow(QMainWindow):
                 # without this, the exception dies silently in this thread and
                 # the status bar is left stuck on "辨識圖片中…" forever.
                 logger.exception("OCR failed")
-                self.ocr_error.emit(str(e))
+                self.ocr_error.emit(request_id, str(e))
                 return
-            self.ocr_finished.emit(result.text, result.confidence)
+            self.ocr_finished.emit(request_id, result.text, result.confidence)
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def _on_ocr_error(self, message: str):
+    def _on_ocr_error(self, request_id: int, message: str):
+        if request_id != self._ocr_request_id:
+            return
         self.status_bar.showMessage(f"圖片辨識失敗：{message}", 8000)
         self.trans_text_edit.setStyleSheet("")
         self.trans_text_edit.clear()
 
-    def _on_ocr_finished(self, text: str, confidence: float):
+    def _on_ocr_finished(self, request_id: int, text: str, confidence: float):
+        if request_id != self._ocr_request_id:
+            return
         logger.debug(f"OCR result: confidence={confidence:.2f}, text={text[:80]!r}")
         if not text.strip():
             self.status_bar.showMessage("圖片中沒有辨識到文字", 5000)
@@ -432,8 +451,14 @@ class MainWindow(QMainWindow):
         hist_item = f"[{src.upper()}] {orig[:30]}... ➔ {trans[:30]}..."
         self.history.insert(0, (orig, trans))
         self.history_list.insertItem(0, hist_item)
+        max_count = self.settings_mgr.get("max_history_count", 50)
+        while len(self.history) > max_count:
+            self.history.pop()
+            self.history_list.takeItem(self.history_list.count() - 1)
 
     def _on_dict_finished(self, data: dict, word: str):
+        if word != self._pending_dict_word:
+            return
         if data:
             self.dict_widget.set_dict_data(data, word)
             # Switch to Dict tab if lookup was successful and text is single word
@@ -444,6 +469,7 @@ class MainWindow(QMainWindow):
     def translate_current_text(self):
         text = self.orig_text_edit.toPlainText().strip()
         if text:
+            self._pending_dict_word = ""
             self.start_translation(text)
             if TextOptimizer.is_single_word(text):
                 self.start_dict_lookup(text)
