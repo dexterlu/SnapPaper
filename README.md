@@ -39,7 +39,7 @@
 ## 📁 專案架構 (Project Architecture)
 
 ```
-cptrans/
+SnapPaper/
 ├── app.py                      # 桌面應用程式主入口 (PyQt6 System Tray & App)
 ├── build.py                    # PyInstaller 打包指令檔 (.exe / .app / binary)
 ├── requirements.txt            # Python 依賴清單
@@ -122,8 +122,8 @@ xattr -cr /path/to/SnapPaper.app
 
 ## 💡 實用小技巧 (Tips & Best Practices)
 
-- **避免循環複製**：CopyTrans 內建剪貼簿保護，當您在 CopyTrans 內點擊「複製翻譯結果」時，不會再次觸發自我翻譯。
-- **懸浮窗置頂**：可以在主介面右上方勾選「Pin Top / 視窗置頂」，讓 CopyTrans 永遠浮在 PDF 閱讀器 (如 Adobe Acrobat, Sumatrapdf, Edge) 上方。
+- **避免循環複製**：SnapPaper 內建剪貼簿保護，當您在 SnapPaper 內點擊「複製翻譯結果」時，不會再次觸發自我翻譯。
+- **懸浮窗置頂**：可以在主介面右上方勾選「Pin Top / 視窗置頂」，讓 SnapPaper 永遠浮在 PDF 閱讀器 (如 Adobe Acrobat, Sumatrapdf, Edge) 上方。
 - **快捷鍵**：在主視窗按下 `Ctrl + Enter` 可手動重新觸發翻譯。
 
 ---

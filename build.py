@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build script for packaging CopyTrans into a standalone binary using PyInstaller.
+Build script for packaging SnapPaper into a standalone binary using PyInstaller.
 Works on Windows 11, macOS, and Linux.
 """
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 def build():
     print("==================================================")
-    print(" Building CopyTrans Standalone Desktop Executable")
+    print(" Building SnapPaper Standalone Desktop Executable")
     print("==================================================")
 
     current_dir = Path(__file__).parent.resolve()

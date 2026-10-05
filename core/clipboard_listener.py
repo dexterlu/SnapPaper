@@ -42,7 +42,7 @@ class ClipboardListener(QObject):
         self.enabled = enabled
 
     def copy_internal_text(self, text: str):
-        """Used when CopyTrans puts text onto clipboard, so it doesn't trigger self-translation."""
+        """Used when SnapPaper puts text onto clipboard, so it doesn't trigger self-translation."""
         self.ignore_next = True
         self.clipboard.setText(text)
 

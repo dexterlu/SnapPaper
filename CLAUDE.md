@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 SnapPaper (論文快譯通) is a cross-platform (Win11/macOS/Linux) desktop utility built with PyQt6. It watches the system clipboard, auto-translates copied text (EN<->ZH), fixes PDF copy-paste line-break artifacts, and shows dictionary/phonetics lookups for single words. There is no build system, package manager config, or test suite — it's a small, dependency-light Python app plus a static HTML/CSS/JS web preview that mirrors the same UI concept without wiring to any backend.
 
-Note: the project was previously named `CopyTrans`/`cptrans` — you may still see that name in `CopyTrans.spec`, `build/CopyTrans/`, `dist/CopyTrans/`, and old absolute paths baked into `.spec` files.
+Note: the project was previously named `CopyTrans`/`cptrans`. The source tree has been cleaned of that name; if it reappears in new code or docs, it's a leftover to rename to SnapPaper (`CopyTranslator` in the docs is an unrelated third-party app, not a leftover).
 
 ## Commands
 
@@ -55,4 +55,4 @@ There are no linter, formatter, or test commands configured in this repo — non
 
 **Web preview** (`web_app/`): a standalone `index.html`/`style.css`/`script.js` that reimplements the same look/feel in the browser. It is not connected to `core/`'s Python logic — any behavior change made in `core/` (e.g. line-break optimization rules, engine failover order) needs to be ported separately into `script.js` if the web preview should stay in sync.
 
-**Packaging**: `build.py` shells out to `PyInstaller` (`--onedir --windowed --name SnapPaper`) using `app.py` as the entry script, bundles `assets/` via `--add-data`, and on Windows passes `--icon assets/logo.ico`; output lands in `dist/SnapPaper/`. The `.spec` files (`SnapPaper.spec`, and the stale `CopyTrans.spec`) are PyInstaller-generated and reference an old absolute path (`/media/js/exDisk/repos/cptrans/app.py`) — running `build.py` regenerates them rather than reusing what's checked in.
+**Packaging**: `build.py` shells out to `PyInstaller` (`--onedir --windowed --name SnapPaper`) using `app.py` as the entry script, bundles `assets/` via `--add-data`, and on Windows passes `--icon assets/logo.ico`; output lands in `dist/SnapPaper/`. PyInstaller writes a `SnapPaper.spec` with machine-specific absolute paths on every run; it's gitignored (`*.spec`) and never read back — `build.py`'s CLI flags are the source of truth, so change those rather than editing a spec file.

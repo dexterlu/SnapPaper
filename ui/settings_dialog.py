@@ -7,7 +7,7 @@ from core.settings import SettingsManager
 from ui.about_dialog import AboutDialog
 
 class SettingsDialog(QDialog):
-    """Settings configuration dialog for CopyTrans."""
+    """Settings configuration dialog for SnapPaper."""
 
     def __init__(self, settings_mgr: SettingsManager, parent=None):
         super().__init__(parent)
