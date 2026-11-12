@@ -10,10 +10,16 @@ All notable changes to SnapPaper will be documented in this file.
 
 ### Changed
 
-- A translation engine that fails for any reason (an unreachable mirror, DNS failure, timeout), not just a 429, is now skipped for a minute before being retried, so a dead public instance no longer adds its timeout delay to every single translation.
+- **The Chinese product name is now 隨手譯** (previously 論文快譯通). The window title, About dialog, docs and web preview were updated to match; the app is still called SnapPaper everywhere else.
+- A translation engine that fails for any reason (an unreachable mirror, DNS failure, timeout), not just a 429, is now skipped for a while before being retried, so a dead public instance no longer adds its timeout delay to every single translation. The wait starts at a minute and doubles with each consecutive failure (up to 30 minutes), and resets as soon as the engine works again.
+- The community backup engines (Lingva, MyMemory, LibreTranslate) now give up after 4 seconds instead of 8, so a backup that is down no longer holds up the next engine.
+- When every engine fails, the error message now lists why each one failed instead of only showing the last engine's error, which was usually just a dead backup's "timed out".
 
 ### Fixed
 
+- A brief Google Translate rate-limit blip could make every translation fail for the next 5 minutes, because the engine that actually works on your network was parked in cooldown while the backups were unreachable. The default Google engine now tries a second host before counting as failed, and engines sitting in cooldown are still tried as a last resort when everything else fails.
+- A slow dictionary lookup or OCR result for something you copied earlier could land after a newer copy and overwrite what was showing. Results that are no longer for the most recent copy are now dropped.
+- The History list ignored the "max history count" setting and kept growing. It is now capped at that number.
 - Text or an image that was already on the clipboard when the app started was immediately translated (or sent to OCR) on launch. Only content copied after startup is processed now.
 - "複製圖片時自動辨識文字" was documented as off by default but was actually on in the code, so copying a screenshot triggered OCR and extra translation requests (and with them, HTTP 429 rate limits) without the user ever turning it on. It is now really off by default for fresh installs. If you already changed any setting in an earlier version, the old "on" value was saved into your config along with it and stays in effect - turn it off in Settings if you don't want it.
 
