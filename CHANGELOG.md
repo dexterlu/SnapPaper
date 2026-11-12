@@ -2,6 +2,21 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
+## [1.4.0] - 2026-11-12
+
+### Added
+
+- **Three more backup translation engines**: an alternate Google Translate endpoint (separate rate-limit bucket from the default one), Lingva Translate, and LibreTranslate. When the default Google engine is rate-limited (HTTP 429), translation now falls through all of them (Google → Google alternate → Lingva → MyMemory → LibreTranslate) before giving up, instead of only trying MyMemory. All of them can also be picked directly in Settings.
+
+### Changed
+
+- A translation engine that fails for any reason (an unreachable mirror, DNS failure, timeout), not just a 429, is now skipped for a minute before being retried, so a dead public instance no longer adds its timeout delay to every single translation.
+
+### Fixed
+
+- Text or an image that was already on the clipboard when the app started was immediately translated (or sent to OCR) on launch. Only content copied after startup is processed now.
+- "複製圖片時自動辨識文字" was documented as off by default but was actually on in the code, so copying a screenshot triggered OCR and extra translation requests (and with them, HTTP 429 rate limits) without the user ever turning it on. It is now really off by default for fresh installs. If you already changed any setting in an earlier version, the old "on" value was saved into your config along with it and stays in effect - turn it off in Settings if you don't want it.
+
 ## [1.3.1] - 2026-08-31
 
 ### Fixed
