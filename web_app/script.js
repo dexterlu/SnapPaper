@@ -71,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function translateText(text) {
         if (!text || !text.strip ? !text.trim() : !text) return;
 
+        switchTab('tabTranslation');
         const engine = engineSelect.value;
         currentEngineBadge.textContent = engine === 'google_free' ? 'Google Free' : 'MyMemory';
         targetText.textContent = 'Translating / 翻譯中...';

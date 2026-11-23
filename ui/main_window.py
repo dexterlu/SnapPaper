@@ -321,6 +321,7 @@ class MainWindow(QMainWindow):
         if not text.strip():
             return
 
+        self.tabs.setCurrentIndex(0)
         self.status_bar.showMessage("翻譯中…")
         self._pending_translation_text = text
         engine = self.settings_mgr.get("translation_engine", "google_free")
@@ -382,6 +383,7 @@ class MainWindow(QMainWindow):
         muted_color = QSSStyles.get_palette(theme)["subtext0"]
         self.trans_text_edit.setStyleSheet(f"color: {muted_color};")
         self.trans_text_edit.setPlainText(pane_message)
+        self.tabs.setCurrentIndex(0)
         self.start_ocr(image_bytes)
 
     def start_ocr(self, image_bytes: bytes):
@@ -441,6 +443,7 @@ class MainWindow(QMainWindow):
         self.trans_text_edit.setStyleSheet("")
         self.trans_text_edit.setPlainText(trans)
         self.engine_lbl.setText(engine_labels.get(engine, engine))
+        self.tabs.setCurrentIndex(0)
         self.status_bar.showMessage(f"翻譯完成（{engine_labels.get(engine, engine)}）", 5000)
 
         # Update float window if visible
@@ -461,8 +464,6 @@ class MainWindow(QMainWindow):
             return
         if data:
             self.dict_widget.set_dict_data(data, word)
-            # Switch to Dict tab if lookup was successful and text is single word
-            self.tabs.setCurrentIndex(1)
         else:
             self.dict_widget.set_dict_data(None, word)
 
