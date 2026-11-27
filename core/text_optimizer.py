@@ -5,7 +5,10 @@ class TextOptimizer:
     Optimizes text copied to clipboard by removing unwanted PDF line breaks,
     fixing hyphenated words at line endings, and joining broken sentences.
     """
-    
+
+    _CJK_CHAR = re.compile(r'[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]')
+    _LIST_ITEM = re.compile(r'^(\d+[\.\)]|\[\d+\]|[\•\*\-\+])\s')
+
     @staticmethod
     def is_single_word(text: str) -> bool:
         """Check if the given text is a single word (useful for triggering dictionary lookup)."""
@@ -52,21 +55,29 @@ class TextOptimizer:
             if not lines:
                 continue
 
-            merged = lines[0]
+            # Accumulate pieces in a list and track only the last character,
+            # instead of re-scanning/re-copying the whole merged string for
+            # every line - a large PDF copy with hard line wraps and no blank
+            # lines is one huge "paragraph", which made this quadratic and
+            # froze the UI thread for seconds (12s at 1MB).
+            parts = [lines[0]]
+            last_char = lines[0][-1]
             for line in lines[1:]:
                 # Check list items or numbered headers (keep newlines for bullet points/numbers like 1., (1), [1], •, -, +)
-                if re.match(r'^(\d+[\.\)]|\[\d+\]|[\•\*\-\+])\s', line):
-                    merged += '\n' + line
+                if cls._LIST_ITEM.match(line):
+                    parts.append('\n')
+                    parts.append(line)
+                    last_char = line[-1]
                     continue
 
                 # Check if previous line ends with CJK or current starts with CJK
-                is_prev_cjk = bool(re.search(r'[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]$', merged))
-                is_curr_cjk = bool(re.search(r'^[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]', line))
-
-                if is_prev_cjk or is_curr_cjk:
-                    merged += line
+                if cls._CJK_CHAR.match(last_char) or cls._CJK_CHAR.match(line[0]):
+                    parts.append(line)
                 else:
-                    merged += ' ' + line
+                    parts.append(' ')
+                    parts.append(line)
+                last_char = line[-1]
+            merged = ''.join(parts)
 
             # 3. Clean multiple spaces inside merged text
             merged = re.sub(r'[ \t]+', ' ', merged)
