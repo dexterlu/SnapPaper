@@ -139,3 +139,16 @@ xattr -cr /path/to/SnapPaper.app
 - 連 [有道詞典](https://cidian.youdao.com/mac/)、[CopyTranslator](https://github.com/ldsxp/CopyTranslator) 這類專門做此功能、持續維護多年的工具，在 PDF 場景下都不保證可靠（有道官方甚至建議 PDF 情境改用截圖 OCR 或手動複製）。
 
 如果仍然想要類似體驗，可以搭配 [PopClip](https://www.popclip.app/)（macOS，付費）之類的通用選字工具——選取文字後點選 PopClip 的「複製」動作，SnapPaper 現有的剪貼簿監聽會自動接手翻譯。這也一樣受限於 Accessibility 機制，在 PDF/Word 上不保證完全好用。
+
+---
+
+## ⚠️ 免責聲明 (Disclaimer)
+
+- 本專案為個人維護工具，不提供 SLA 或長期可用性保證。
+- 內建的免費翻譯引擎（包含 Google Translate 非官方 GTX 端點，以及 MyMemory、Lingva、LibreTranslate 等社群公開節點）僅供個人學習與日常閱讀使用，可能受限於第三方服務條款、流量限制（HTTP 429）或節點離線而隨時失效。
+
+---
+
+## 📄 授權條款 (License)
+
+本專案採用 [GNU General Public License v3.0 (GPLv3)](LICENSE) 授權。

@@ -21,3 +21,9 @@ SnapPaper-v*.tar.gz
 .DS_Store
 .vscode/
 .idea/
+
+# Local AI tool config & generated docs
+.agents/
+.codex/
+.claude/settings.local.json
+docs/notebooklm/
