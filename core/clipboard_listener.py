@@ -1,9 +1,31 @@
 from PyQt6.QtCore import QObject, pyqtSignal, QTimer
 from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import QApplication
+import ctypes
 import logging
+import sys
 
 logger = logging.getLogger("SnapPaper.ClipboardListener")
+
+def _make_change_counter():
+    """
+    Return a cheap "has the clipboard changed?" counter, or None if the
+    platform has none (then every poll reads the clipboard in full).
+
+    On Windows, reading the clipboard means OpenClipboard + fetching the data,
+    and for an image Qt decodes the whole bitmap. Doing that every 300ms while
+    an image sits on the clipboard burns a CPU core on the GUI thread and makes
+    the source app (e.g. Outlook, which uses delayed rendering) re-render the
+    image each time - enough to make the whole desktop stutter.
+    GetClipboardSequenceNumber() doesn't open the clipboard at all.
+    """
+    if sys.platform == "win32":
+        try:
+            return ctypes.windll.user32.GetClipboardSequenceNumber
+        except Exception:
+            logger.warning("GetClipboardSequenceNumber unavailable, falling back to full polling")
+    return None
+
 
 class ClipboardListener(QObject):
     """
@@ -28,6 +50,8 @@ class ClipboardListener(QObject):
             self.last_image = QImage()
         self.ignore_next = False
         self.enabled = True
+        self._change_counter = _make_change_counter()
+        self._last_seq = self._change_counter() if self._change_counter else None
 
         # QClipboard.dataChanged is unreliable on macOS while the app isn't
         # frontmost — Qt's own pasteboard-change polling stalls in that case.
@@ -49,6 +73,12 @@ class ClipboardListener(QObject):
     def _check_clipboard(self):
         if not self.enabled:
             return
+
+        if self._change_counter is not None:
+            seq = self._change_counter()
+            if seq == self._last_seq:
+                return
+            self._last_seq = seq
 
         if self.clipboard.mimeData().hasImage():
             image = self.clipboard.image()
