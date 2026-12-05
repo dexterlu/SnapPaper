@@ -2,11 +2,17 @@
 
 All notable changes to SnapPaper will be documented in this file.
 
-## [Unreleased]
+## [1.4.1] - 2026-12-05
 
 ### Fixed
 
 - On Windows, leaving an image on the clipboard (e.g. after copying text and pictures from an email) no longer makes the whole desktop stutter. SnapPaper used to re-read and decode the image every 300ms for as long as it stayed there, which kept a CPU core busy and made the app it came from (such as Outlook) render the image again on every check. It now only reads the clipboard when Windows reports that it actually changed.
+- Line-break optimization now runs in linear time for large copied text, avoiding stalls when copying long documents.
+- Copy-to-translate now switches the result pane back to the Translation tab if you were viewing Dictionary or History.
+
+### Changed
+
+- Added GNU GPLv3 `LICENSE` and simplified `README.md` for end users (moved developer and build instructions to `docs/DEVELOPMENT.md`).
 
 ## [1.4.0] - 2026-11-12
 
