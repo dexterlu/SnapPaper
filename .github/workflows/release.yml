@@ -51,35 +51,14 @@ jobs:
     # create-release only runs on a real tag push - on workflow_dispatch
     # (manual dry runs, no tag) it's skipped by its own `if`, and this job
     # must still proceed in that case rather than being skipped too, which
-    # is what a bare `needs:` would otherwise do by default. The Linux leg
-    # is additionally skipped unless explicitly requested via the
-    # include_linux workflow_dispatch input - a plain `git push` of a tag
-    # cannot carry input parameters, so getting a Linux build/release
-    # requires manually running this workflow against that tag (Actions
-    # tab -> Run workflow -> pick the tag -> check "Also build and release
-    # the Linux artifact", or `gh workflow run release.yml --ref vX.Y.Z -f
-    # include_linux=true`). The explicit event_name check avoids relying on
-    # how `inputs.*` behaves on an event type that never had inputs
-    # (tag push) - it short-circuits before that lookup ever happens.
+    # is what a bare `needs:` would otherwise do by default.
     if: >
       always() &&
-      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped') &&
-      (matrix.asset != 'linux' || (github.event_name == 'workflow_dispatch' && inputs.include_linux == true))
+      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
     permissions:
       contents: write
     strategy:
       fail-fast: false
-      # Linux was pinned to ubuntu-22.04 for glibc forward-compatibility
-      # (a binary built on a newer glibc fails on older installs with
-      # "GLIBC_x.xx not found", so building on the oldest still-common LTS
-      # maximizes compatibility). Moved to ubuntu-24.04 after five
-      # consecutive Linux release builds died silently at the packaging
-      # step with zero log output and 0 billable ms recorded by GitHub's
-      # own metering (GitHub not charging for a job run is its own signal
-      # that the failure was attributed to their infrastructure, not our
-      # script) - ubuntu-22.04 is also already mid-deprecation (announced
-      # end 2026-09-17), so this trades some compatibility with very old
-      # Linux installs for a runner pool that is not actively failing.
       matrix:
         include:
           - os: windows-latest
@@ -96,80 +75,22 @@ jobs:
             archive_cmd: |
               cd dist
               ditto -c -k --sequesterRsrc --keepParent SnapPaper.app "../SnapPaper-${{ github.ref_name }}-macos.zip"
-          - os: ubuntu-24.04
-            asset: linux
-            # Fast gzip (-1) and the bracketing echo/free/df diagnostics
-            # are left over from debugging five consecutive silent deaths
-            # on ubuntu-22.04 (see the strategy-level comment above) -
-            # harmless to keep as an early tripwire if ubuntu-24.04 ever
-            # shows similar symptoms, and gzip -1 is also just faster.
-            archive_cmd: |
-              cd dist
-              echo "before tar: $(date)"; free -h; df -h .
-              tar -c --use-compress-program="gzip -1" -f "../SnapPaper-${{ github.ref_name }}-linux.tar.gz" SnapPaper
-              echo "after tar: $(date)"; free -h; df -h .
     runs-on: ${{ matrix.os }}
-    # Safety net: if a job ever silently dies again (as the Linux job did
-    # three times running, with zero log output, before the verbose tar fix
-    # above), this at least produces a clear "step exceeded timeout"
-    # failure instead of an unexplained one. Builds normally finish in a
-    # few minutes.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
-        if: runner.os != 'Linux'
         with:
           python-version: "3.11"
 
-      # Linux only: actions/setup-python downloads a portable prebuilt
-      # Python that turned out to need a newer glibc than the runner OS
-      # itself, defeating the version pin above. Installing Python via
-      # apt guarantees it's linked against this exact runner's own glibc.
-      - name: Install Python via apt (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3 python3-pip python3-venv
-
-      - name: Install Linux Qt runtime dependencies
-        if: runner.os == 'Linux'
-        run: sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0
-
-      - name: Install dependencies (Windows/macOS)
-        if: runner.os != 'Linux'
+      - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Install dependencies (Linux)
-        if: runner.os == 'Linux'
-        run: python3 -m pip install -r requirements.txt
-
-      - name: Build with PyInstaller (Windows/macOS)
-        if: runner.os != 'Linux'
+      - name: Build with PyInstaller
         run: python build.py
 
-      - name: Build with PyInstaller (Linux)
-        if: runner.os == 'Linux'
-        run: python3 build.py
-
-      - name: Report disk space (Linux)
-        # The linux job died silently (no log output at all, ~5 min
-        # runtime) mid-way through the packaging step twice in a row, which
-        # looks like the runner itself ran out of disk and got killed
-        # before it could flush logs - diagnostic output in case it happens
-        # again, plus actually freeing space below rather than just
-        # reporting it.
-        if: runner.os == 'Linux'
-        run: df -h
-
       - name: Free PyInstaller build/ intermediate directory before packaging
-        # build/ is PyInstaller's working directory (unpacked/analyzed
-        # files) - dist/ is the actual output being packaged below. build/
-        # serves no further purpose once the build above has finished, and
-        # on this now-OCR-sized app it is hundreds of MB of pure waste
-        # sitting on a disk that is about to also need room for the
-        # compressed archive.
         shell: bash
         run: rm -rf build
 
@@ -194,4 +115,64 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
+        run: gh release upload "${{ github.ref_name }}" SnapPaper-* --clobber
+
+  build-linux:
+    needs: create-release
+    if: >
+      always() &&
+      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped') &&
+      inputs.include_linux == true
+    permissions:
+      contents: write
+    # Moved from ubuntu-22.04 to ubuntu-24.04 after silent packaging deaths
+    # on ubuntu-22.04 runners.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Linux only: actions/setup-python downloads a portable prebuilt
+      # Python that turned out to need a newer glibc than the runner OS
+      # itself. Installing Python via apt guarantees it's linked against
+      # this exact runner's own glibc.
+      - name: Install Python via apt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip python3-venv
+
+      - name: Install Linux Qt runtime dependencies
+        run: sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0
+
+      - name: Install dependencies
+        run: python3 -m pip install --break-system-packages -r requirements.txt
+
+      - name: Build with PyInstaller
+        run: python3 build.py
+
+      - name: Report disk space
+        run: df -h
+
+      - name: Free PyInstaller build/ intermediate directory before packaging
+        run: rm -rf build
+
+      - name: Package artifact
+        run: |
+          cd dist
+          echo "before tar: $(date)"; free -h; df -h .
+          tar -c --use-compress-program="gzip -1" -f "../SnapPaper-${{ github.ref_name }}-linux.tar.gz" SnapPaper
+          echo "after tar: $(date)"; free -h; df -h .
+
+      - name: Upload artifact (dry run only)
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnapPaper-linux
+          path: SnapPaper-*
+          retention-days: 1
+
+      - name: Upload release asset (tag push only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.ref_name }}" SnapPaper-* --clobber
