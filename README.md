@@ -42,7 +42,7 @@ SnapPaper 常駐在系統托盤，你只要照常按 `Ctrl+C`（macOS 為 `Cmd+C
 
 ## 下載與使用
 
-1. 前往 [Releases](https://github.com/dexterlu/SnapPaper/releases) 下載對應作業系統的壓縮檔（Windows / macOS / Linux）。
+1. 前往 [Releases](https://github.com/dexterlu/SnapPaper/releases) 下載對應作業系統的壓縮檔（Windows / macOS；Linux 請參考[從原始碼安裝](docs/DEVELOPMENT.md)）。
 2. 解壓縮後直接執行 `SnapPaper`。
 3. 啟動後會常駐在系統托盤，複製任何文字就會自動翻譯；右上方可切換「視窗置頂」或「懸浮窗模式」。
 
