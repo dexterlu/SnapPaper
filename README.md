@@ -16,10 +16,19 @@
 </p>
 
 <p align="center">
+  <strong>繁體中文</strong> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="#下載與使用">下載與使用</a> ·
   <a href="#主要功能">主要功能</a> ·
-  <a href="docs/user-guide.html">使用手冊</a> ·
+  <a href="https://dexterlu.github.io/SnapPaper/user-guide.html">使用手冊</a> ·
   <a href="docs/DEVELOPMENT.md">開發與從原始碼安裝</a>
+</p>
+
+<p align="center">
+  <img src="docs/preview-showcase.png" alt="SnapPaper 深淺色主視窗與懸浮視窗預覽" width="860" />
 </p>
 
 ---
@@ -51,7 +60,14 @@ SnapPaper 常駐在系統托盤，你只要照常按 `Ctrl+C`（macOS 為 `Cmd+C
 > xattr -cr /path/to/SnapPaper.app
 > ```
 
-完整操作說明請看 [使用手冊](docs/user-guide.html)。
+完整操作說明請看 [使用手冊](https://dexterlu.github.io/SnapPaper/user-guide.html)。
+
+## 技術設計重點
+
+- **跨平台剪貼簿監聽與防呆**：以 300ms `QTimer` 輪詢避開 macOS 背景狀態下 Qt `dataChanged` 停擺問題；Windows 端先檢查 `GetClipboardSequenceNumber()`，剪貼簿沒變就直接 return，避免重複解碼圖片觸發 Outlook 等延遲渲染程式卡頓；程式內部寫入剪貼簿透過 `copy_internal_text()` 防止自我翻譯迴圈。
+- **多引擎備援與冷卻機制**：背景執行緒依序嘗試 5 組翻譯引擎，遇到 HTTP 429 或連線失敗進入 per-engine cooldown（429 固定 300s，一般錯誤 60s 起指數退避至 1800s），避免每次請求都卡在失效節點。
+- **本機 EasyOCR 繁簡雙模型擇優**：因 EasyOCR 單一 `Reader` 無法混用繁體與簡體模型，採延遲載入兩組 Reader（繁中+英／簡中+英），依平均辨識信心度自動選取結果，再直接串接既有翻譯流程。
+- **單一模板雙主題系統**：以 `string.Template` 與語意色票表（`PALETTES`）統一生成深／淺色 QSS，支援跟隨系統主題即時切換。
 
 ## 常見問題
 
@@ -68,7 +84,7 @@ SnapPaper 常駐在系統托盤，你只要照常按 `Ctrl+C`（macOS 為 `Cmd+C
 
 想從原始碼執行、自行打包，或了解程式架構，請參考：
 - [安裝與開發指南](docs/DEVELOPMENT.md)（Python 環境、網頁預覽、PyInstaller 打包、專案結構）
-- [開發者指南](docs/developer-guide.html)（核心流程與模組說明）
+- [開發者指南](https://dexterlu.github.io/SnapPaper/developer-guide.html)（核心流程與模組說明）
 - [更新紀錄](CHANGELOG.md)
 
 ## 免責聲明
